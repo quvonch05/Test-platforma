@@ -1,0 +1,2802 @@
+<!DOCTYPE html>
+<html lang="uz" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Quiz Battle – Onlayn bilimlar bellashuvi</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Lucide Vector Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Google Fonts: Plus Jakarta Sans, Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    :root {
+      --orb-1: rgba(167, 139, 250, 0.34);
+      --orb-2: rgba(56, 189, 248, 0.28);
+      --orb-3: rgba(251, 191, 36, 0.22);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    html {
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background: linear-gradient(155deg, #eef2ff 0%, #e0f2fe 52%, #fef3e7 100%);
+      background-attachment: fixed;
+      color: #0F172A;
+      transition: background 0.5s ease, color 0.35s ease;
+    }
+
+    html.dark body {
+      background: linear-gradient(155deg, #13112b 0%, #1f1947 50%, #1a2c4e 100%);
+      background-attachment: fixed;
+      color: #F8FAFC;
+    }
+
+    /* Fluid Typography */
+    .fluid-h1 { font-size: clamp(1.65rem, 4vw, 2.75rem); line-height: 1.15; }
+    .fluid-h2 { font-size: clamp(1.25rem, 2.8vw, 1.85rem); line-height: 1.25; }
+
+    /* Atmospheric Multi-Layered Illustrated Background */
+    #bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    #bg-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .aurora-orb {
+      position: absolute;
+      border-radius: 9999px;
+      filter: blur(100px);
+      opacity: 0.7;
+      transition: background 1.2s ease, opacity 0.6s ease;
+      will-change: transform;
+    }
+
+    html:not(.dark) .aurora-orb {
+      opacity: 0.55;
+      filter: blur(90px);
+    }
+
+    .orb-1 {
+      width: 52vw; height: 52vw; max-width: 640px; max-height: 640px;
+      top: -16%; left: -10%;
+      background: var(--orb-1);
+      animation: floatOrb1 22s ease-in-out infinite alternate;
+    }
+    .orb-2 {
+      width: 48vw; height: 48vw; max-width: 580px; max-height: 580px;
+      bottom: -14%; right: -10%;
+      background: var(--orb-2);
+      animation: floatOrb2 26s ease-in-out infinite alternate;
+    }
+    .orb-3 {
+      width: 36vw; height: 36vw; max-width: 440px; max-height: 440px;
+      top: 32%; left: 38%;
+      background: var(--orb-3);
+      animation: floatOrb3 19s ease-in-out infinite alternate;
+    }
+
+    .aurora-wave {
+      position: absolute;
+      inset: -10% -20% auto -20%;
+      height: 52vh;
+      background: radial-gradient(ellipse 65% 45% at 50% 25%, rgba(129, 140, 248, 0.28), transparent 72%);
+      filter: blur(48px);
+      animation: waveDrift 18s ease-in-out infinite alternate;
+    }
+
+    html:not(.dark) .aurora-wave {
+      background: radial-gradient(ellipse 60% 45% at 75% 15%, rgba(253, 224, 71, 0.34), transparent 70%);
+    }
+
+    @keyframes waveDrift {
+      0% { transform: translateX(-4%) rotate(-2deg) scale(1); }
+      100% { transform: translateX(4%) rotate(2deg) scale(1.06); }
+    }
+    @keyframes floatOrb1 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(8%, 10%) scale(1.1); }
+    }
+    @keyframes floatOrb2 {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(-10%, -8%) scale(1.12); }
+    }
+    @keyframes floatOrb3 {
+      0% { transform: translate(0, 0) scale(0.95); }
+      100% { transform: translate(-8%, 9%) scale(1.08); }
+    }
+
+    /* Vector Landscape Silhouette */
+    .bg-landscape {
+      position: absolute;
+      bottom: 0; left: 0; width: 100%; height: 30vh; min-height: 150px;
+      opacity: 0.44;
+      transition: opacity 0.4s ease;
+    }
+    html:not(.dark) .bg-landscape { opacity: 0.65; }
+    .landscape-dark { display: none; }
+    .landscape-light { display: block; }
+    html.dark .landscape-dark { display: block; }
+    html.dark .landscape-light { display: none; }
+
+    /* Glassmorphic Surfaces */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    html.dark .glass-card {
+      background: rgba(15, 23, 42, 0.66);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .glass-nav {
+      background: rgba(248, 250, 252, 0.86);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    }
+    html.dark .glass-nav {
+      background: rgba(11, 15, 32, 0.84);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-bottom-nav {
+      background: rgba(248, 250, 252, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(15, 23, 42, 0.08);
+      padding-bottom: var(--safe-bottom);
+    }
+    html.dark .mobile-bottom-nav {
+      background: rgba(11, 15, 32, 0.92);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Minimum 44px touch targets */
+    .touch-target { min-height: 44px; min-width: 44px; }
+
+    /* Tactile Answer Cards */
+    .answer-tile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.15s ease, filter 0.15s ease, opacity 0.25s ease;
+    }
+    .answer-tile:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.06); }
+    .answer-tile:active:not(:disabled) { transform: translateY(3px) scale(0.99); }
+    .answer-tile:disabled { cursor: not-allowed; }
+
+    .tile-ruby { background: linear-gradient(135deg, #E11D48 0%, #BE123C 100%); box-shadow: 0 5px 0 #881337, 0 12px 22px -8px rgba(225, 29, 72, 0.45); }
+    .tile-ruby:active:not(:disabled) { box-shadow: 0 2px 0 #881337; }
+
+    .tile-sapphire { background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%); box-shadow: 0 5px 0 #1E3A8A, 0 12px 22px -8px rgba(37, 99, 235, 0.45); }
+    .tile-sapphire:active:not(:disabled) { box-shadow: 0 2px 0 #1E3A8A; }
+
+    .tile-amber { background: linear-gradient(135deg, #D97706 0%, #B45309 100%); box-shadow: 0 5px 0 #78350F, 0 12px 22px -8px rgba(217, 119, 6, 0.45); }
+    .tile-amber:active:not(:disabled) { box-shadow: 0 2px 0 #78350F; }
+
+    .tile-emerald { background: linear-gradient(135deg, #059669 0%, #047857 100%); box-shadow: 0 5px 0 #064E3B, 0 12px 22px -8px rgba(5, 150, 105, 0.45); }
+    .tile-emerald:active:not(:disabled) { box-shadow: 0 2px 0 #064E3B; }
+
+    /* Hide keyboard shortcut badges on touch devices */
+    @media (hover: none) and (pointer: coarse) {
+      .kbd-hint { display: none !important; }
+    }
+
+    /* Responsive 1-col answers below 540px, 2x2 above */
+    .answers-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.85rem;
+    }
+    @media (min-width: 540px) {
+      .answers-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    }
+
+    /* Animations */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .animate-fade-up { animation: fadeUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+    @keyframes pulseUrgent {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .animate-urgent { animation: pulseUrgent 0.55s ease-in-out infinite; }
+
+    @keyframes podiumRise {
+      from { opacity: 0; transform: translateY(44px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .podium-1 { animation: podiumRise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both; }
+    .podium-2 { animation: podiumRise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.16s both; }
+    .podium-3 { animation: podiumRise 0.68s cubic-bezier(0.16, 1, 0.3, 1) 0.04s both; }
+
+    #confetti-canvas {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 60;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(99, 102, 241, 0.35); border-radius: 999px; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Interactive Animated Scenic Background -->
+  <div id="bg-layer">
+    <div class="aurora-wave"></div>
+    <div class="aurora-orb orb-1"></div>
+    <div class="aurora-orb orb-2"></div>
+    <div class="aurora-orb orb-3"></div>
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Tungi Aurora (Dark Mode Hills) -->
+    <svg class="bg-landscape landscape-dark" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hillDark1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#312e81" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#0f172a" stop-opacity="0.9"/>
+        </linearGradient>
+        <linearGradient id="hillDark2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1e1b4b" stop-opacity="0.75"/>
+          <stop offset="100%" stop-color="#090d1f" stop-opacity="0.95"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#hillDark1)" d="M0,192 C240,110 420,250 720,175 C1020,100 1240,220 1440,145 L1440,320 L0,320 Z"/>
+      <path fill="url(#hillDark2)" d="M0,245 C300,175 560,295 900,225 C1160,170 1320,240 1440,210 L1440,320 L0,320 Z"/>
+    </svg>
+
+    <!-- Tonggi Osmon (Light Mode Horizon) -->
+    <svg class="bg-landscape landscape-light" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="hillLight1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#c7d2fe" stop-opacity="0.55"/>
+          <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.85"/>
+        </linearGradient>
+        <linearGradient id="hillLight2" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#fde68a" stop-opacity="0.34"/>
+          <stop offset="100%" stop-color="#ffffff" stop-opacity="0.78"/>
+        </linearGradient>
+      </defs>
+      <path fill="url(#hillLight1)" d="M0,196 C260,120 480,255 760,175 C1040,95 1260,215 1440,150 L1440,320 L0,320 Z"/>
+      <path fill="url(#hillLight2)" d="M0,248 C320,185 600,295 940,228 C1180,180 1320,245 1440,212 L1440,320 L0,320 Z"/>
+    </svg>
+  </div>
+
+  <!-- Fullscreen Confetti Canvas -->
+  <canvas id="confetti-canvas" class="hidden"></canvas>
+
+  <!-- Toast Notification Stack -->
+  <div id="toast-container" class="fixed top-20 md:top-auto md:bottom-5 right-3 sm:right-5 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-1.5rem)] sm:w-full pointer-events-none"></div>
+
+  <!-- Custom Confirm Modal -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="glass-card rounded-3xl max-w-md w-full p-6 animate-fade-up">
+      <div class="flex items-center gap-3.5 mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-rose-500/15 text-rose-500 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <h3 id="confirm-title" class="font-display font-bold text-lg">Tasdiqlash</h3>
+      </div>
+      <p id="confirm-message" class="text-slate-600 dark:text-slate-300 text-sm mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-2.5">
+        <button id="confirm-cancel" class="touch-target px-4 py-2.5 rounded-xl font-semibold text-sm text-slate-600 dark:text-slate-300 bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition">Bekor qilish</button>
+        <button id="confirm-ok" class="touch-target px-5 py-2.5 rounded-xl font-semibold text-sm text-white bg-rose-600 hover:bg-rose-700 transition shadow-lg shadow-rose-600/25">Tasdiqlash</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for JSON Import -->
+  <input id="json-import-input" type="file" accept=".json" class="hidden" />
+
+  <!-- Top Navigation Bar (Desktop/Tablet full, Mobile compact) -->
+  <header id="navbar" class="hidden sticky top-0 z-40 glass-nav" style="padding-top: var(--safe-top);">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="App.navigateHome()" class="flex items-center gap-2.5 group focus:outline-none shrink-0 min-h-[44px]">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-cyan-400 p-[1px] shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition">
+          <div class="w-full h-full rounded-[11px] bg-slate-950/85 flex items-center justify-center">
+            <svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M13 7l-4 5h3l-1 5 4-5h-3l1-5z" fill="currentColor"/>
+            </svg>
+          </div>
+        </div>
+        <div class="text-left">
+          <div class="font-display font-extrabold text-base leading-none tracking-tight flex items-center gap-1.5">
+            <span>Quiz Battle</span>
+            <span id="sync-dot" title="Real-vaqt holati" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]"></span>
+          </div>
+          <div class="text-[11px] text-slate-500 dark:text-slate-400 font-medium hidden sm:block">Onlayn bilimlar bellashuvi</div>
+        </div>
+      </button>
+
+      <!-- Desktop/Tablet Center Tabs -->
+      <nav id="nav-tabs" class="hidden md:flex items-center gap-1 bg-slate-200/70 dark:bg-slate-900/80 p-1 rounded-2xl border border-slate-300/60 dark:border-white/5"></nav>
+
+      <!-- Right Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="theme-toggle" onclick="App.toggleTheme()" aria-label="Mavzuni almashtirish" class="touch-target flex items-center justify-center rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition"></button>
+        <button id="sound-toggle" onclick="App.toggleSound()" aria-label="Ovozni boshqarish" class="touch-target flex items-center justify-center rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"></button>
+
+        <!-- User Profile Button -->
+        <button onclick="App.openProfileModal()" class="flex items-center gap-2 pl-2 border-l border-slate-300/70 dark:border-white/10 hover:opacity-85 transition text-left min-h-[44px]">
+          <div id="nav-user-avatar" class="w-9 h-9 rounded-xl overflow-hidden shrink-0 ring-1 ring-white/20"></div>
+          <div class="hidden sm:block leading-tight">
+            <div id="nav-user-name" class="text-xs font-bold truncate max-w-[110px]"></div>
+            <div id="nav-user-meta" class="text-[10px] text-indigo-600 dark:text-cyan-400 font-semibold truncate max-w-[130px]"></div>
+          </div>
+        </button>
+
+        <!-- Logout Button -->
+        <button onclick="App.logout()" title="Chiqish" aria-label="Chiqish" class="touch-target flex items-center justify-center rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-500 transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Root -->
+  <main id="app" class="max-w-7xl mx-auto px-3.5 sm:px-6 py-5 sm:py-8 min-h-[calc(100dvh-4rem)] flex flex-col pb-24 md:pb-10"></main>
+
+  <!-- Fixed Mobile Bottom Navigation Bar (<768px) -->
+  <nav id="mobile-bottom-nav" class="hidden md:hidden fixed bottom-0 left-0 right-0 z-40 mobile-bottom-nav">
+    <div id="mobile-nav-tabs" class="grid grid-flow-col auto-cols-fr items-center px-2 py-1.5 gap-1"></div>
+  </nav>
+
+  <!-- Dynamic Modal Root -->
+  <div id="modal-root"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /***************************************************************************
+     * 1. 12 CUTE HAND-CRAFTED VECTOR ANIMAL AVATARS
+     ***************************************************************************/
+    const AVATARS = [
+      { id: 'av1', name: 'Tulki', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FFEDD5"/><polygon points="14,12 27,22 15,30" fill="#EA580C"/><polygon points="50,12 37,22 49,30" fill="#EA580C"/><polygon points="17,16 24,22 18,26" fill="#FED7AA"/><polygon points="47,16 40,22 46,26" fill="#FED7AA"/><ellipse cx="32" cy="36" rx="19" ry="17" fill="#F97316"/><path d="M14 38 C18 48 26 53 32 53 C38 53 46 48 50 38 C44 37 38 42 32 45 C26 42 20 37 14 38 Z" fill="#FFF7ED"/><circle cx="24" cy="34" r="3" fill="#1E293B"/><circle cx="40" cy="34" r="3" fill="#1E293B"/><circle cx="25" cy="33" r="1" fill="#FFF"/><circle cx="41" cy="33" r="1" fill="#FFF"/><ellipse cx="19" cy="39" rx="3" ry="1.8" fill="#FB7185" opacity="0.55"/><ellipse cx="45" cy="39" rx="3" ry="1.8" fill="#FB7185" opacity="0.55"/><polygon points="29,40 35,40 32,44" fill="#1E293B"/><path d="M29 45 Q32 48 35 45" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av2', name: 'Panda', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#DCFCE7"/><circle cx="17" cy="19" r="8" fill="#1E293B"/><circle cx="47" cy="19" r="8" fill="#1E293B"/><circle cx="32" cy="35" r="19" fill="#FFFFFF"/><ellipse cx="23" cy="34" rx="6" ry="7" transform="rotate(-14 23 34)" fill="#1E293B"/><ellipse cx="41" cy="34" rx="6" ry="7" transform="rotate(14 41 34)" fill="#1E293B"/><circle cx="24" cy="33" r="2.2" fill="#FFF"/><circle cx="40" cy="33" r="2.2" fill="#FFF"/><circle cx="24.6" cy="32.4" r="0.9" fill="#1E293B"/><circle cx="40.6" cy="32.4" r="0.9" fill="#1E293B"/><ellipse cx="17" cy="41" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.7"/><ellipse cx="47" cy="41" rx="3.2" ry="2" fill="#FDA4AF" opacity="0.7"/><ellipse cx="32" cy="40" rx="3.2" ry="2.2" fill="#1E293B"/><path d="M28.5 44 Q32 47 35.5 44" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'av3', name: 'Boyo‘g‘li', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#E0E7FF"/><polygon points="15,15 24,22 16,28" fill="#6366F1"/><polygon points="49,15 40,22 48,28" fill="#6366F1"/><ellipse cx="32" cy="36" rx="19" ry="18" fill="#818CF8"/><ellipse cx="32" cy="44" rx="12" ry="9" fill="#EEF2FF"/><circle cx="24" cy="32" r="7.5" fill="#FFFFFF"/><circle cx="40" cy="32" r="7.5" fill="#FFFFFF"/><circle cx="24.5" cy="32" r="4" fill="#1E293B"/><circle cx="39.5" cy="32" r="4" fill="#1E293B"/><circle cx="26" cy="30.5" r="1.4" fill="#FFF"/><circle cx="41" cy="30.5" r="1.4" fill="#FFF"/><polygon points="29,37 35,37 32,42" fill="#F59E0B"/><path d="M26 46 Q29 48 32 46 Q35 48 38 46" fill="none" stroke="#A5B4FC" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'av4', name: 'Mushukcha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FEF3C7"/><polygon points="15,14 27,23 16,32" fill="#F59E0B"/><polygon points="49,14 37,23 48,32" fill="#F59E0B"/><polygon points="18,18 24,23 19,27" fill="#FDE68A"/><polygon points="46,18 40,23 45,27" fill="#FDE68A"/><ellipse cx="32" cy="37" rx="19" ry="16" fill="#FBBF24"/><path d="M32 21 L32 27 M27 22 L28 26 M37 22 L36 26" stroke="#D97706" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="36" r="3" fill="#1E293B"/><circle cx="40" cy="36" r="3" fill="#1E293B"/><circle cx="25" cy="35" r="1" fill="#FFF"/><circle cx="41" cy="35" r="1" fill="#FFF"/><ellipse cx="19" cy="40" rx="3" ry="1.8" fill="#FB7185" opacity="0.6"/><ellipse cx="45" cy="40" rx="3" ry="1.8" fill="#FB7185" opacity="0.6"/><polygon points="30,39 34,39 32,42" fill="#F43F5E"/><path d="M28 43 Q30 46 32 43 Q34 46 36 43" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av5', name: 'Kuchukcha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FEF9C3"/><polygon points="15,15 26,23 16,31" fill="#D97706"/><polygon points="49,15 38,23 48,31" fill="#D97706"/><ellipse cx="32" cy="37" rx="19" ry="16" fill="#F59E0B"/><path d="M16 39 C20 49 26 53 32 53 C38 53 44 49 48 39 C43 35 38 35 32 39 C26 35 21 35 16 39 Z" fill="#FFFBEB"/><circle cx="24" cy="35" r="2.8" fill="#1E293B"/><circle cx="40" cy="35" r="2.8" fill="#1E293B"/><circle cx="25" cy="34" r="1" fill="#FFF"/><circle cx="41" cy="34" r="1" fill="#FFF"/><ellipse cx="32" cy="40" rx="3" ry="2.2" fill="#1E293B"/><path d="M28 44 Q32 48 36 44" fill="none" stroke="#1E293B" stroke-width="2" stroke-linecap="round"/></svg>` },
+      { id: 'av6', name: 'Quyoncha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FCE7F3"/><ellipse cx="23" cy="18" rx="5.5" ry="14" transform="rotate(-8 23 18)" fill="#FFFFFF"/><ellipse cx="41" cy="18" rx="5.5" ry="14" transform="rotate(8 41 18)" fill="#FFFFFF"/><ellipse cx="23" cy="19" rx="2.8" ry="9" transform="rotate(-8 23 19)" fill="#F9A8D4"/><ellipse cx="41" cy="19" rx="2.8" ry="9" transform="rotate(8 41 19)" fill="#F9A8D4"/><ellipse cx="32" cy="40" rx="18" ry="15" fill="#FFFFFF"/><circle cx="25" cy="38" r="2.8" fill="#1E293B"/><circle cx="39" cy="38" r="2.8" fill="#1E293B"/><circle cx="26" cy="37" r="1" fill="#FFF"/><circle cx="40" cy="37" r="1" fill="#FFF"/><ellipse cx="20" cy="42" rx="3" ry="1.8" fill="#F472B6" opacity="0.65"/><ellipse cx="44" cy="42" rx="3" ry="1.8" fill="#F472B6" opacity="0.65"/><ellipse cx="32" cy="42" rx="2.5" ry="1.8" fill="#F472B6"/><path d="M29 45 Q32 48 35 45" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av7', name: 'Koala', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#E0F2FE"/><circle cx="14" cy="30" r="10" fill="#94A3B8"/><circle cx="50" cy="30" r="10" fill="#94A3B8"/><circle cx="14" cy="30" r="5.5" fill="#F1F5F9"/><circle cx="50" cy="30" r="5.5" fill="#F1F5F9"/><ellipse cx="32" cy="36" rx="17" ry="16" fill="#94A3B8"/><circle cx="24" cy="34" r="2.7" fill="#1E293B"/><circle cx="40" cy="34" r="2.7" fill="#1E293B"/><ellipse cx="32" cy="38" rx="4.2" ry="5.5" fill="#334155"/><ellipse cx="21" cy="41" rx="2.8" ry="1.6" fill="#FDA4AF" opacity="0.65"/><ellipse cx="43" cy="41" rx="2.8" ry="1.6" fill="#FDA4AF" opacity="0.65"/><path d="M29 46 Q32 48.5 35 46" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av8', name: 'Shercha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FEF3C7"/><circle cx="32" cy="34" r="22" fill="#D97706"/><circle cx="18" cy="20" r="5.5" fill="#F59E0B"/><circle cx="46" cy="20" r="5.5" fill="#F59E0B"/><circle cx="32" cy="35" r="15.5" fill="#FBBF24"/><circle cx="25.5" cy="33" r="2.7" fill="#1E293B"/><circle cx="38.5" cy="33" r="2.7" fill="#1E293B"/><ellipse cx="32" cy="40" rx="6.5" ry="4.5" fill="#FEF3C7"/><polygon points="29,38 35,38 32,41.5" fill="#92400E"/><path d="M29 43 Q32 45.5 35 43" fill="none" stroke="#78350F" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av9', name: 'Pingvin', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#CFFAFE"/><ellipse cx="32" cy="36" rx="19" ry="20" fill="#1E293B"/><path d="M18 38 C18 27 25 25 32 30 C39 25 46 27 46 38 C46 49 40 54 32 54 C24 54 18 49 18 38 Z" fill="#FFFFFF"/><circle cx="24.5" cy="34" r="2.8" fill="#1E293B"/><circle cx="39.5" cy="34" r="2.8" fill="#1E293B"/><ellipse cx="20" cy="39" rx="2.8" ry="1.8" fill="#FDA4AF" opacity="0.75"/><ellipse cx="44" cy="39" rx="2.8" ry="1.8" fill="#FDA4AF" opacity="0.75"/><polygon points="28,38 36,38 32,44" fill="#F97316"/></svg>` },
+      { id: 'av10', name: 'Ayiqcha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FDE68A"/><circle cx="17" cy="20" r="8" fill="#92400E"/><circle cx="47" cy="20" r="8" fill="#92400E"/><circle cx="17" cy="20" r="4.2" fill="#D97706"/><circle cx="47" cy="20" r="4.2" fill="#D97706"/><circle cx="32" cy="36" r="19" fill="#B45309"/><ellipse cx="32" cy="42" rx="8.5" ry="6.5" fill="#FDE68A"/><circle cx="24" cy="33" r="2.8" fill="#1E293B"/><circle cx="40" cy="33" r="2.8" fill="#1E293B"/><ellipse cx="32" cy="40" rx="3.5" ry="2.5" fill="#451A03"/><path d="M28.5 44 Q32 47 35.5 44" fill="none" stroke="#451A03" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av11', name: 'Qizil Panda', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#FFEDD5"/><polygon points="14,15 26,22 16,30" fill="#C2410C"/><polygon points="50,15 38,22 48,30" fill="#C2410C"/><polygon points="17,18 23,22 18,26" fill="#FFFFFF"/><polygon points="47,18 41,22 46,26" fill="#FFFFFF"/><ellipse cx="32" cy="36" rx="19" ry="16.5" fill="#EA580C"/><ellipse cx="20" cy="41" rx="5.5" ry="4" fill="#FFFFFF"/><ellipse cx="44" cy="41" rx="5.5" ry="4" fill="#FFFFFF"/><ellipse cx="32" cy="42" rx="6.5" ry="5" fill="#FFFFFF"/><circle cx="24.5" cy="35" r="2.7" fill="#1E293B"/><circle cx="39.5" cy="35" r="2.7" fill="#1E293B"/><ellipse cx="32" cy="40" rx="3" ry="2" fill="#1E293B"/><path d="M29 44 Q32 46.5 35 44" fill="none" stroke="#1E293B" stroke-width="1.8" stroke-linecap="round"/></svg>` },
+      { id: 'av12', name: 'Qurbaqacha', svg: `<svg viewBox="0 0 64 64" class="w-full h-full"><rect width="64" height="64" rx="16" fill="#D1FAE5"/><circle cx="21" cy="24" r="9" fill="#34D399"/><circle cx="43" cy="24" r="9" fill="#34D399"/><ellipse cx="32" cy="39" rx="20" ry="14" fill="#34D399"/><ellipse cx="32" cy="44" rx="14" ry="7" fill="#A7F3D0"/><circle cx="21" cy="24" r="5" fill="#FFFFFF"/><circle cx="43" cy="24" r="5" fill="#FFFFFF"/><circle cx="21.5" cy="24" r="2.8" fill="#1E293B"/><circle cx="42.5" cy="24" r="2.8" fill="#1E293B"/><ellipse cx="18" cy="39" rx="3.2" ry="2" fill="#FB7185" opacity="0.65"/><ellipse cx="46" cy="39" rx="3.2" ry="2" fill="#FB7185" opacity="0.65"/><path d="M24 41 Q32 47 40 41" fill="none" stroke="#065F46" stroke-width="2.2" stroke-linecap="round"/></svg>` }
+    ];
+    const getAvatarSvg = (id) => (AVATARS.find(a => a.id === id) || AVATARS[0]).svg;
+
+    /***************************************************************************
+     * 2. CRYPTO HELPER (SHA-256) & CONSTANTS
+     ***************************************************************************/
+    async function sha256(str) {
+      try {
+        const buf = new TextEncoder().encode(str);
+        const hash = await crypto.subtle.digest('SHA-256', buf);
+        return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+      } catch (e) {
+        // Fallback deterministic hash if subtle crypto is unavailable in insecure context
+        let h = 0;
+        for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+        return 'fb_' + Math.abs(h).toString(16);
+      }
+    }
+
+    const BOT_POOL = [
+      { id: 'bot_azizbek', name: 'Azizbek', avatar: 'av2', accuracy: 0.84, speedFactor: 0.74 },
+      { id: 'bot_madina', name: 'Madina', avatar: 'av5', accuracy: 0.82, speedFactor: 0.68 },
+      { id: 'bot_jasur', name: 'Jasur', avatar: 'av4', accuracy: 0.75, speedFactor: 0.80 },
+      { id: 'bot_dilnoza', name: 'Dilnoza', avatar: 'av6', accuracy: 0.79, speedFactor: 0.66 },
+      { id: 'bot_sardor', name: 'Sardor', avatar: 'av8', accuracy: 0.72, speedFactor: 0.75 }
+    ];
+
+    const GAME_MODES = {
+      classic: { id: 'classic', name: 'Kahoot Classic', short: 'Classic', icon: 'trophy', desc: 'Tezkorlikka asoslangan ballar va ketma-ketlik bonusi.', color: 'text-indigo-500 bg-indigo-500/15' },
+      blitz: { id: 'blitz', name: 'Blitz', short: 'Blitz', icon: 'zap', desc: 'Yarim vaqt, lekin 1.5x ko‘proq ball! Tezkor fikrlang.', color: 'text-amber-500 bg-amber-500/15' },
+      survival: { id: 'survival', name: 'Survival', short: 'Survival', icon: 'heart', desc: '3 ta jon beriladi. Har bir xato javob 1 ta jonni oladi.', color: 'text-rose-500 bg-rose-500/15' },
+      practice: { id: 'practice', name: 'Mashq rejimi', short: 'Mashq', icon: 'book-open', desc: 'Vaqtsiz, botsiz va batafsil tushuntirishlar bilan o‘rganish.', color: 'text-emerald-500 bg-emerald-500/15' }
+    };
+
+    const SEED_QUIZZES = [
+      {
+        id: 'quiz_it_01',
+        ownerId: 'system',
+        isStarter: true,
+        title: 'Dasturlash va IT asoslari',
+        category: 'Web Dasturlash',
+        description: 'HTML, CSS, JavaScript ES6+ va Event Loop bo‘yicha amaliy savollar.',
+        pin: '482910',
+        createdAt: '2026-12-01',
+        questions: [
+          {
+            id: 'w1', type: 'mcq', difficulty: 'medium', multiplier: 1, timeLimit: 20,
+            text: 'Quyidagi JavaScript kodi konsolga qanday natija chiqaradi?',
+            code: 'const nums = [2, 4, 6, 8];\nconst res = nums.filter(n => n > 4).map(n => n / 2);\nconsole.log(res);',
+            imageUrl: '', options: ['[1, 2]', '[3, 4]', '[6, 8]', '[2, 3, 4]'], correctIndex: 1,
+            explanation: 'filter(n => n > 4) massivdan [6, 8] ni ajratadi, map(n => n / 2) esa [3, 4] ni qaytaradi.'
+          },
+          {
+            id: 'w2', type: 'mcq', difficulty: 'easy', multiplier: 1, timeLimit: 15,
+            text: 'CSS Grid-da 3 ta teng ustun yaratish uchun qaysi qoida ishlatiladi?',
+            code: '.grid-box {\n  display: grid;\n  /* ? */\n}',
+            imageUrl: '', options: ['grid-template-columns: repeat(3, 1fr);', 'grid-columns: 3 auto;', 'flex-direction: row-3;', 'columns-count: 3fr;'], correctIndex: 0,
+            explanation: 'repeat(3, 1fr) konteyner kengligini 3 ta teng ulushga taqsimlaydi.'
+          },
+          {
+            id: 'w3', type: 'tf', difficulty: 'easy', multiplier: 1, timeLimit: 15,
+            text: 'HTML5-da <section>, <article> va <nav> teglari semantik teglar hisoblanadi.',
+            code: '', imageUrl: '', options: ['To‘g‘ri', 'Noto‘g‘ri'], correctIndex: 0,
+            explanation: 'To‘g‘ri! Semantik teglar sahifa tuzilishini aniq ifodalaydi.'
+          },
+          {
+            id: 'w4', type: 'mcq', difficulty: 'hard', multiplier: 2, timeLimit: 25,
+            text: 'Event Loop bo‘yicha quyidagi kodda konsolga chiqish tartibi qanday?',
+            code: 'console.log("A");\nsetTimeout(() => console.log("B"), 0);\nPromise.resolve().then(() => console.log("C"));\nconsole.log("D");',
+            imageUrl: '', options: ['A, B, C, D', 'A, D, B, C', 'A, D, C, B', 'A, C, D, B'], correctIndex: 2,
+            explanation: 'Sinxron (A, D) -> Microtask (Promise -> C) -> Macrotask (setTimeout -> B).'
+          }
+        ]
+      },
+      {
+        id: 'quiz_logic_02',
+        ownerId: 'system',
+        isStarter: true,
+        title: 'Mantiq va Umumiy bilimlar',
+        category: 'Algoritmlar va Mantiq',
+        description: 'Big-O murakkablik, ma’lumotlar tuzilmalari va mantiqiy ketma-ketliklar.',
+        pin: '615283',
+        createdAt: '2026-12-01',
+        questions: [
+          {
+            id: 'a1', type: 'mcq', difficulty: 'medium', multiplier: 1, timeLimit: 20,
+            text: 'Saralangan massivda Binary Search (Ikkilik qidiruv) murakkabligi qanday?',
+            code: '', imageUrl: '', options: ['O(1)', 'O(log n)', 'O(n)', 'O(n log n)'], correctIndex: 1,
+            explanation: 'Har qadamda qidiruv oralig‘i ikki baravar qisqargani uchun O(log n).'
+          },
+          {
+            id: 'a2', type: 'mcq', difficulty: 'easy', multiplier: 1, timeLimit: 15,
+            text: 'LIFO (Oxirgi kirgan birinchi chiqadi) qoidasi qaysi tuzilmaga tegishli?',
+            code: '', imageUrl: '', options: ['Queue (Navbat)', 'Stack (Stek)', 'Linked List', 'Binary Tree'], correctIndex: 1,
+            explanation: 'Stack (Stek) LIFO prinsipida, Queue (Navbat) esa FIFO prinsipida ishlaydi.'
+          },
+          {
+            id: 'a3', type: 'mcq', difficulty: 'medium', multiplier: 2, timeLimit: 20,
+            text: 'Sonlar ketma-ketligini davom ettiring: 3, 6, 11, 18, 27, ...?',
+            code: '', imageUrl: '', options: ['36', '38', '40', '42'], correctIndex: 1,
+            explanation: 'Farqlar toq sonlar bo‘yicha oshadi: +3, +5, +7, +9, +11 -> 27 + 11 = 38.'
+          },
+          {
+            id: 'a4', type: 'tf', difficulty: 'medium', multiplier: 1, timeLimit: 15,
+            text: 'Hash Table (Xesh-jadval) da kalit bo‘yicha qidiruvning o‘rtacha murakkabligi O(1).',
+            code: '', imageUrl: '', options: ['To‘g‘ri', 'Noto‘g‘ri'], correctIndex: 0,
+            explanation: 'To‘g‘ri! Yaxshi xesh-funksiya bilan qidiruv o‘rtacha O(1) konstanta vaqt oladi.'
+          }
+        ]
+      }
+    ];
+
+    /***************************************************************************
+     * 3. SCENIC BACKGROUND ENGINE (Tungi Aurora / Tonggi Osmon)
+     ***************************************************************************/
+    const BgEngine = {
+      canvas: null, ctx: null, stars: [], bokeh: [],
+      palette: { bokeh: '167, 139, 250' },
+      init() {
+        this.canvas = document.getElementById('bg-canvas');
+        if (!this.canvas) return;
+        this.ctx = this.canvas.getContext('2d');
+        this.resize();
+        window.addEventListener('resize', () => this.resize());
+        window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 150));
+
+        const mobile = window.innerWidth < 768;
+        this.stars = Array.from({ length: mobile ? 32 : 70 }, () => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height * 0.78,
+          r: 0.7 + Math.random() * 1.3,
+          phase: Math.random() * Math.PI * 2,
+          speed: 0.014 + Math.random() * 0.022
+        }));
+        this.bokeh = Array.from({ length: mobile ? 10 : 22 }, () => ({
+          x: Math.random() * this.canvas.width,
+          y: Math.random() * this.canvas.height,
+          r: 12 + Math.random() * 30,
+          vx: (Math.random() - 0.5) * 0.24,
+          vy: -0.1 - Math.random() * 0.22,
+          a: 0.04 + Math.random() * 0.07
+        }));
+        this.loop();
+      },
+      resize() {
+        if (!this.canvas) return;
+        this.canvas.width = window.innerWidth;
+        this.canvas.height = window.innerHeight;
+      },
+      setMood(mood) {
+        const root = document.documentElement.style;
+        const moods = {
+          dashboard: { o1: 'rgba(167,139,250,0.34)', o2: 'rgba(56,189,248,0.28)', o3: 'rgba(251,191,36,0.22)', b: '167, 139, 250' },
+          battle:    { o1: 'rgba(139,92,246,0.36)', o2: 'rgba(245,158,11,0.24)', o3: 'rgba(56,189,248,0.26)', b: '196, 181, 253' },
+          correct:   { o1: 'rgba(16,185,129,0.38)', o2: 'rgba(52,211,153,0.28)', o3: 'rgba(56,189,248,0.22)', b: '52, 211, 153' },
+          wrong:     { o1: 'rgba(244,63,94,0.34)',  o2: 'rgba(251,113,133,0.26)', o3: 'rgba(225,29,72,0.22)', b: '251, 113, 133' },
+          podium:    { o1: 'rgba(251,191,36,0.36)', o2: 'rgba(167,139,250,0.28)', o3: 'rgba(245,158,11,0.24)', b: '253, 224, 71' }
+        };
+        const m = moods[mood] || moods.dashboard;
+        root.setProperty('--orb-1', m.o1); root.setProperty('--orb-2', m.o2); root.setProperty('--orb-3', m.o3);
+        this.palette = { bokeh: m.b };
+      },
+      loop() {
+        const ctx = this.ctx, w = this.canvas.width, h = this.canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.documentElement.classList.contains('dark');
+        if (isDark) {
+          for (const s of this.stars) {
+            s.phase += s.speed;
+            const alpha = 0.2 + ((Math.sin(s.phase) + 1) / 2) * 0.65;
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`; ctx.fill();
+          }
+        }
+        for (const b of this.bokeh) {
+          b.x += b.vx; b.y += b.vy;
+          if (b.y < -b.r) { b.y = h + b.r; b.x = Math.random() * w; }
+          if (b.x < -b.r) b.x = w + b.r;
+          if (b.x > w + b.r) b.x = -b.r;
+          ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = isDark ? `rgba(${this.palette.bokeh}, ${b.a})` : `rgba(255, 255, 255, ${b.a * 2.6})`;
+          ctx.fill();
+        }
+        requestAnimationFrame(() => this.loop());
+      }
+    };
+
+    /***************************************************************************
+     * 4. SAFE WEB AUDIO API ENGINE & CONFETTI ENGINE
+     ***************************************************************************/
+    const SoundEngine = {
+      ctx: null,
+      unlock() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+        } catch (e) {}
+      },
+      tone(freq, dur, type = 'sine', vol = 0.1, delay = 0) {
+        if (!Store.sound) return;
+        try {
+          this.unlock();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + dur);
+          osc.connect(gain); gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + dur);
+        } catch (e) {}
+      },
+      tick() { this.tone(920, 0.05, 'sine', 0.05); },
+      join() { this.tone(620, 0.08, 'triangle', 0.08); this.tone(860, 0.1, 'triangle', 0.08, 0.07); },
+      powerup() { this.tone(587, 0.08, 'sine', 0.11); this.tone(880, 0.14, 'sine', 0.12, 0.08); },
+      correct() { this.tone(523.25, 0.11, 'triangle', 0.12, 0); this.tone(659.25, 0.11, 'triangle', 0.12, 0.08); this.tone(783.99, 0.2, 'triangle', 0.14, 0.16); },
+      streak() { this.tone(587.33, 0.09, 'triangle', 0.12, 0); this.tone(783.99, 0.09, 'triangle', 0.12, 0.07); this.tone(1046.5, 0.24, 'triangle', 0.15, 0.15); },
+      wrong() { this.tone(210, 0.16, 'sawtooth', 0.07, 0); this.tone(155, 0.25, 'sawtooth', 0.07, 0.14); },
+      fanfare() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, i === 3 ? 0.45 : 0.14, 'triangle', 0.14, i * 0.1)); }
+    };
+
+    const ConfettiEngine = {
+      animId: null,
+      start() {
+        this.stop();
+        const canvas = document.getElementById('confetti-canvas');
+        if (!canvas) return;
+        canvas.classList.remove('hidden');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+        const colors = ['#F59E0B', '#10B981', '#6366F1', '#06B6D4', '#EC4899', '#FFFFFF'];
+        const items = Array.from({ length: 100 }, () => ({
+          x: Math.random() * canvas.width, y: Math.random() * -canvas.height,
+          w: 7 + Math.random() * 6, h: 4 + Math.random() * 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vy: 2.4 + Math.random() * 3.8, vx: (Math.random() - 0.5) * 2.4,
+          rot: Math.random() * Math.PI * 2, vRot: (Math.random() - 0.5) * 0.16
+        }));
+        let f = 0;
+        const step = () => {
+          f++; ctx.clearRect(0, 0, canvas.width, canvas.height);
+          items.forEach(p => {
+            p.y += p.vy; p.x += p.vx; p.rot += p.vRot;
+            if (p.y > canvas.height && f < 160) { p.y = -10; p.x = Math.random() * canvas.width; }
+            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = f > 190 ? Math.max(0, 1 - (f - 190) / 70) : 0.92;
+            ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+            ctx.restore();
+          });
+          if (f < 260) this.animId = requestAnimationFrame(step);
+          else this.stop();
+        };
+        this.animId = requestAnimationFrame(step);
+      },
+      stop() {
+        if (this.animId) { cancelAnimationFrame(this.animId); this.animId = null; }
+        const c = document.getElementById('confetti-canvas');
+        if (c) c.classList.add('hidden');
+      }
+    };
+
+    /***************************************************************************
+     * 5. FIREBASE FIRESTORE REAL-TIME BACKEND (WITH IN-MEMORY FALLBACK)
+     ***************************************************************************/
+    const Backend = {
+      db: null, auth: null, appId: 'quiz-battle-pro', userId: null, ready: false,
+      unsubs: [], roomUnsub: null,
+
+      async init() {
+        this.appId = typeof __app_id !== 'undefined' ? __app_id : 'quiz-battle-pro';
+        try {
+          if (typeof __firebase_config === 'undefined' || !__firebase_config) throw new Error('No Firebase config');
+          const cfg = JSON.parse(__firebase_config);
+          const fbApp = initializeApp(cfg);
+          this.auth = getAuth(fbApp);
+          this.db = getFirestore(fbApp);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(this.auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(this.auth);
+          }
+          this.userId = this.auth.currentUser?.uid || `u_${Date.now()}`;
+          this.ready = true;
+          await this.seedDemoTeacher();
+          await this.loadSession();
+          await this.subscribePublicData();
+        } catch (err) {
+          console.warn('Cloud sync unavailable, running in local session mode:', err.message);
+          this.ready = false;
+          this.userId = `local_${Math.random().toString(36).slice(2, 9)}`;
+          Store.quizzes = JSON.parse(JSON.stringify(SEED_QUIZZES));
+          await this.seedDemoTeacherLocal();
+          const dot = document.getElementById('sync-dot');
+          if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        }
+      },
+
+      pubCol(name) { return collection(this.db, 'artifacts', this.appId, 'public', 'data', name); },
+      pubDoc(name, id) { return doc(this.db, 'artifacts', this.appId, 'public', 'data', name, id); },
+      privDoc(name, id) { return doc(this.db, 'artifacts', this.appId, 'users', this.userId, name, id); },
+
+      emailKey(email) { return email.trim().toLowerCase().replace(/[^a-z0-9]/g, '_'); },
+
+      async seedDemoTeacher() {
+        if (!this.ready || !this.auth.currentUser) return;
+        const key = this.emailKey('teacher@quizbattle.uz');
+        try {
+          const snap = await getDoc(this.pubDoc('teachers', key));
+          if (!snap.exists()) {
+            const hash = await sha256('123456');
+            await setDoc(this.pubDoc('teachers', key), {
+              id: 'teacher_demo',
+              email: 'teacher@quizbattle.uz',
+              name: 'Demo O‘qituvchi',
+              subject: 'Informatika va IT',
+              avatar: 'av3',
+              passwordHash: hash,
+              createdAt: new Date().toISOString()
+            });
+          }
+        } catch (e) {}
+      },
+
+      async seedDemoTeacherLocal() {
+        const hash = await sha256('123456');
+        Store.teachers['teacher@quizbattle.uz'] = {
+          id: 'teacher_demo',
+          email: 'teacher@quizbattle.uz',
+          name: 'Demo O‘qituvchi',
+          subject: 'Informatika va IT',
+          avatar: 'av3',
+          passwordHash: hash
+        };
+      },
+
+      async registerTeacher({ name, email, subject, password, avatar }) {
+        const cleanEmail = email.trim().toLowerCase();
+        const key = this.emailKey(cleanEmail);
+        const passwordHash = await sha256(password);
+
+        if (this.ready && this.auth.currentUser) {
+          const ref = this.pubDoc('teachers', key);
+          const snap = await getDoc(ref);
+          if (snap.exists()) return { error: 'Bu email allaqachon ro‘yxatdan o‘tgan.' };
+          const teacher = { id: UI.uid('tchr'), email: cleanEmail, name: name.trim(), subject: subject.trim() || 'Umumiy fanlar', avatar, passwordHash, createdAt: new Date().toISOString() };
+          await setDoc(ref, teacher);
+          return { teacher };
+        } else {
+          if (Store.teachers[cleanEmail]) return { error: 'Bu email allaqachon ro‘yxatdan o‘tgan.' };
+          const teacher = { id: UI.uid('tchr'), email: cleanEmail, name: name.trim(), subject: subject.trim() || 'Umumiy fanlar', avatar, passwordHash };
+          Store.teachers[cleanEmail] = teacher;
+          return { teacher };
+        }
+      },
+
+      async loginTeacher(email, password) {
+        const cleanEmail = email.trim().toLowerCase();
+        const key = this.emailKey(cleanEmail);
+        const passwordHash = await sha256(password);
+
+        if (this.ready && this.auth.currentUser) {
+          const snap = await getDoc(this.pubDoc('teachers', key));
+          if (!snap.exists()) return { error: 'Bunday email bilan o‘qituvchi topilmadi.' };
+          const t = snap.data();
+          if (t.passwordHash !== passwordHash) return { error: 'Parol noto‘g‘ri kiritildi.' };
+          return { teacher: t };
+        } else {
+          const t = Store.teachers[cleanEmail];
+          if (!t) return { error: 'Bunday email bilan o‘qituvchi topilmadi.' };
+          if (t.passwordHash !== passwordHash) return { error: 'Parol noto‘g‘ri kiritildi.' };
+          return { teacher: t };
+        }
+      },
+
+      async updateTeacherProfile(teacher) {
+        const key = this.emailKey(teacher.email);
+        if (this.ready && this.auth.currentUser) {
+          await updateDoc(this.pubDoc('teachers', key), { name: teacher.name, subject: teacher.subject, avatar: teacher.avatar });
+        } else if (Store.teachers[teacher.email]) {
+          Object.assign(Store.teachers[teacher.email], { name: teacher.name, subject: teacher.subject, avatar: teacher.avatar });
+        }
+      },
+
+      async loadSession() {
+        if (!this.ready || !this.auth.currentUser) return;
+        try {
+          const snap = await getDoc(this.privDoc('profile', 'session'));
+          if (snap.exists()) {
+            const data = snap.data();
+            if (data && data.active) Store.user = data.user;
+          }
+        } catch (e) {}
+      },
+
+      async saveSession(user) {
+        if (!this.ready || !this.auth.currentUser) return;
+        try {
+          await setDoc(this.privDoc('profile', 'session'), { active: !!user, user: user || null });
+        } catch (e) {}
+      },
+
+      async subscribePublicData() {
+        if (!this.ready || !this.auth.currentUser) return;
+        const qUnsub = onSnapshot(this.pubCol('quizzes'), async (snap) => {
+          if (snap.empty) {
+            for (const q of SEED_QUIZZES) await setDoc(this.pubDoc('quizzes', q.id), q);
+            return;
+          }
+          Store.quizzes = snap.docs.map(d => ({ ...d.data(), id: d.id }));
+          if (['teacher-dashboard', 'student-arena', 'question-builder'].includes(Store.view)) App.refreshCurrentView();
+        }, (err) => console.error('Quizzes sync error:', err));
+
+        const hUnsub = onSnapshot(this.pubCol('history'), (snap) => {
+          Store.history = snap.docs.map(d => ({ ...d.data(), id: d.id })).sort((a, b) => new Date(b.date) - new Date(a.date));
+          if (['history', 'teacher-dashboard'].includes(Store.view)) App.refreshCurrentView();
+        }, (err) => console.error('History sync error:', err));
+
+        this.unsubs.push(qUnsub, hUnsub);
+      },
+
+      async saveQuiz(quiz) {
+        const idx = Store.quizzes.findIndex(q => q.id === quiz.id);
+        if (idx >= 0) Store.quizzes[idx] = quiz;
+        else Store.quizzes.unshift(quiz);
+        if (this.ready && this.auth.currentUser) await setDoc(this.pubDoc('quizzes', quiz.id), quiz);
+      },
+
+      async deleteQuiz(quizId) {
+        Store.quizzes = Store.quizzes.filter(q => q.id !== quizId);
+        if (this.ready && this.auth.currentUser) await deleteDoc(this.pubDoc('quizzes', quizId));
+      },
+
+      async saveHistoryEntry(entry) {
+        Store.history.unshift(entry);
+        if (this.ready && this.auth.currentUser) await setDoc(this.pubDoc('history', entry.id), entry);
+      },
+
+      // Real-Time Live Rooms
+      async createRoom(room) {
+        Store.activeRoom = room;
+        if (this.ready && this.auth.currentUser) {
+          await setDoc(this.pubDoc('rooms', room.pin), room);
+          this.subscribeRoom(room.pin);
+        }
+      },
+
+      async joinRoomByPin(pin, playerObj) {
+        if (!this.ready || !this.auth.currentUser) return null;
+        const ref = this.pubDoc('rooms', pin);
+        const snap = await getDoc(ref);
+        if (!snap.exists()) return null;
+        const room = snap.data();
+        if (room.status === 'finished') return { error: 'Bu bellashuv allaqachon yakunlangan.' };
+        const players = room.players || {};
+        players[this.userId] = playerObj;
+        await updateDoc(ref, { players });
+        this.subscribeRoom(pin);
+        return { ...room, players };
+      },
+
+      async updateRoom(pin, patch) {
+        if (Store.activeRoom && Store.activeRoom.pin === pin) Object.assign(Store.activeRoom, patch);
+        if (this.ready && this.auth.currentUser) await updateDoc(this.pubDoc('rooms', pin), patch);
+      },
+
+      async kickPlayer(pin, targetId) {
+        if (!Store.activeRoom || Store.activeRoom.pin !== pin) return;
+        const players = { ...(Store.activeRoom.players || {}) };
+        delete players[targetId];
+        await this.updateRoom(pin, { players });
+      },
+
+      subscribeRoom(pin) {
+        this.unsubscribeRoom();
+        if (!this.ready || !this.auth.currentUser) return;
+        this.roomUnsub = onSnapshot(this.pubDoc('rooms', pin), (snap) => {
+          if (!snap.exists()) return;
+          const room = snap.data();
+          const prevStatus = Store.activeRoom?.status;
+          Store.activeRoom = room;
+
+          // Check if current student was kicked
+          if (room.hostId !== this.userId && (!room.players || !room.players[this.userId])) {
+            this.unsubscribeRoom();
+            Store.activeRoom = null;
+            UI.toast('Siz jonli xonadan chiqarildingiz.', 'warning');
+            App.navigateHome();
+            return;
+          }
+
+          if (Store.view === 'live-lobby') {
+            App.updateLobbyUI();
+            if (room.status === 'playing' && prevStatus !== 'playing') GameEngine.startFromRoom(room);
+          } else if (Store.battle && Store.battle.roomPin === pin) {
+            GameEngine.syncRoomParticipants(room);
+          }
+        }, (err) => console.error('Room sync error:', err));
+      },
+
+      unsubscribeRoom() {
+        if (this.roomUnsub) { this.roomUnsub(); this.roomUnsub = null; }
+      }
+    };
+
+    /***************************************************************************
+     * 6. STATE STORE & UI UTILITIES
+     ***************************************************************************/
+    const Store = {
+      user: null,
+      teachers: {},
+      theme: 'dark',
+      sound: true,
+      quizzes: [],
+      history: [],
+      view: 'auth',
+      authPortal: 'student', // 'student' | 'teacher'
+      teacherAuthTab: 'login', // 'login' | 'register'
+      searchQuery: '',
+      historyFilter: 'all',
+      activeQuizId: null,
+      activeRoom: null,
+      battle: null,
+      timers: [],
+      clearTimers() {
+        this.timers.forEach(t => clearInterval(t));
+        this.timers = [];
+        ConfettiEngine.stop();
+      }
+    };
+
+    const UI = {
+      uid: (p = 'id') => `${p}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      pin: () => Math.floor(100000 + Math.random() * 900000).toString(),
+      esc(s) {
+        if (s === null || s === undefined) return '';
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+      },
+      icons() { if (window.lucide) lucide.createIcons(); },
+      formatDate(iso) {
+        return new Date(iso).toLocaleString('uz-UZ', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      },
+      getRank(xp = 0) {
+        if (xp >= 20000) return { title: 'Grandmaster', next: null, color: 'text-amber-400', bg: 'bg-amber-400/15 border-amber-400/30', pct: 100 };
+        if (xp >= 10000) return { title: 'Ekspert', next: 20000, color: 'text-fuchsia-400', bg: 'bg-fuchsia-400/15 border-fuchsia-400/30', pct: Math.round(((xp - 10000) / 10000) * 100) };
+        if (xp >= 4500)  return { title: 'Usta', next: 10000, color: 'text-indigo-400', bg: 'bg-indigo-400/15 border-indigo-400/30', pct: Math.round(((xp - 4500) / 5500) * 100) };
+        if (xp >= 1500)  return { title: 'Bilimdon', next: 4500, color: 'text-cyan-400', bg: 'bg-cyan-400/15 border-cyan-400/30', pct: Math.round(((xp - 1500) / 3000) * 100) };
+        return { title: 'Boshlang‘ich', next: 1500, color: 'text-emerald-400', bg: 'bg-emerald-400/15 border-emerald-400/30', pct: Math.min(100, Math.round((xp / 1500) * 100)) };
+      },
+      copy(text, msg = 'Nusxa olindi') {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); this.toast(msg, 'success'); }
+        catch (e) { this.toast('Nusxa olib bo‘lmadi', 'error'); }
+        document.body.removeChild(ta);
+      },
+      toast(msg, type = 'info') {
+        const c = document.getElementById('toast-container');
+        const styles = {
+          success: 'bg-emerald-600 text-white border-emerald-400/30',
+          error: 'bg-rose-600 text-white border-rose-400/30',
+          warning: 'bg-amber-500 text-slate-950 border-amber-300/40',
+          info: 'bg-slate-900 dark:bg-slate-800 text-white border-white/10'
+        };
+        const iconMap = { success: 'check-circle-2', error: 'x-circle', warning: 'alert-circle', info: 'info' };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-2xl font-semibold text-sm flex items-center gap-2.5 animate-fade-up ${styles[type] || styles.info}`;
+        el.innerHTML = `<i data-lucide="${iconMap[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${this.esc(msg)}</span>`;
+        c.appendChild(el);
+        this.icons();
+        setTimeout(() => {
+          el.style.opacity = '0'; el.style.transform = 'translateY(8px)'; el.style.transition = 'all 0.25s';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      },
+      confirm(title, msg, onOk, okLabel = 'O‘chirish') {
+        const modal = document.getElementById('confirm-modal');
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = msg;
+        const okBtn = document.getElementById('confirm-ok');
+        const cancelBtn = document.getElementById('confirm-cancel');
+        okBtn.textContent = okLabel;
+        modal.classList.remove('hidden'); modal.classList.add('flex');
+        this.icons();
+        const close = () => { modal.classList.add('hidden'); modal.classList.remove('flex'); okBtn.onclick = null; cancelBtn.onclick = null; };
+        cancelBtn.onclick = close;
+        okBtn.onclick = () => { close(); onOk(); };
+      },
+      closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+    };
+
+    /***************************************************************************
+     * 7. MAIN APPLICATION CONTROLLER
+     ***************************************************************************/
+    const App = {
+      async init() {
+        BgEngine.init();
+        // Unlock audio safely on first interaction
+        window.addEventListener('pointerdown', () => SoundEngine.unlock(), { once: true });
+
+        document.getElementById('app').innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center gap-4">
+            <div class="w-12 h-12 rounded-2xl border-2 border-indigo-500 border-t-transparent animate-spin"></div>
+            <p class="text-sm font-semibold text-slate-500 dark:text-slate-400">Quiz Battle yuklanmoqda...</p>
+          </div>
+        `;
+
+        await Backend.init();
+        document.getElementById('json-import-input').addEventListener('change', (e) => {
+          if (e.target.files[0]) this.importQuizzesJSON(e.target.files[0]);
+          e.target.value = '';
+        });
+        window.addEventListener('keydown', (e) => this.handleKeydown(e));
+        this.navigateHome();
+      },
+
+      handleKeydown(e) {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) return;
+        if (Store.view === 'battle-question' && Store.battle && !Store.battle.answered) {
+          const idx = ['1', '2', '3', '4'].indexOf(e.key);
+          const q = Store.battle.quiz.questions[Store.battle.currentIndex];
+          if (idx !== -1 && idx < q.options.length && !Store.battle.eliminated.includes(idx)) GameEngine.submitAnswer(idx);
+        } else if (Store.view === 'battle-feedback' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          const btn = document.getElementById('next-step-btn');
+          if (btn) btn.click();
+        } else if (Store.view === 'battle-leaderboard' && (e.key === 'Enter' || e.key === ' ')) {
+          e.preventDefault();
+          GameEngine.nextQuestion();
+        }
+      },
+
+      refreshCurrentView() {
+        if (Store.view === 'teacher-dashboard') this.renderTeacherDashboard();
+        else if (Store.view === 'student-arena') this.renderStudentArena();
+        else if (Store.view === 'question-builder' && Store.activeQuizId) this.renderQuestionBuilder(Store.activeQuizId);
+        else if (Store.view === 'history') this.renderHistory();
+      },
+
+      updateNavbar() {
+        const nav = document.getElementById('navbar');
+        const mobNav = document.getElementById('mobile-bottom-nav');
+        if (!Store.user) {
+          nav.classList.add('hidden');
+          mobNav.classList.add('hidden');
+          return;
+        }
+        nav.classList.remove('hidden');
+        const inBattle = Store.view.startsWith('battle-');
+        mobNav.classList.toggle('hidden', inBattle);
+
+        const isTeacher = Store.user.role === 'teacher';
+        const rank = UI.getRank(Store.user.xp || 0);
+        document.getElementById('nav-user-avatar').innerHTML = getAvatarSvg(Store.user.avatar);
+        document.getElementById('nav-user-name').textContent = Store.user.name;
+        document.getElementById('nav-user-meta').textContent = isTeacher ? (Store.user.subject || 'O‘qituvchi') : `${rank.title} • ${Store.user.xp || 0} XP`;
+
+        const tabs = isTeacher
+          ? [
+              { id: 'teacher-dashboard', label: 'Testlar', icon: 'layout-dashboard', fn: 'App.renderTeacherDashboard()' },
+              { id: 'live-lobby', label: 'Jonli xona', icon: 'radio', fn: 'App.openQuickLobby()' },
+              { id: 'history', label: 'Analitika', icon: 'bar-chart-3', fn: 'App.renderHistory()' }
+            ]
+          : [
+              { id: 'student-arena', label: 'Katalog', icon: 'compass', fn: 'App.renderStudentArena()' },
+              { id: 'history', label: 'Tarix', icon: 'bar-chart-3', fn: 'App.renderHistory()' }
+            ];
+
+        document.getElementById('nav-tabs').innerHTML = tabs.map(t => {
+          const active = Store.view === t.id;
+          return `<button onclick="${t.fn}" class="px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${active ? 'bg-white dark:bg-indigo-600 text-indigo-700 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}"><i data-lucide="${t.icon}" class="w-3.5 h-3.5"></i><span>${t.label}</span></button>`;
+        }).join('');
+
+        document.getElementById('mobile-nav-tabs').innerHTML = tabs.map(t => {
+          const active = Store.view === t.id;
+          return `<button onclick="${t.fn}" class="touch-target flex flex-col items-center justify-center gap-0.5 rounded-xl text-[11px] font-bold transition ${active ? 'text-indigo-600 dark:text-cyan-400 bg-indigo-500/10' : 'text-slate-500 dark:text-slate-400'}"><i data-lucide="${t.icon}" class="w-5 h-5"></i><span>${t.label}</span></button>`;
+        }).join('');
+
+        document.getElementById('theme-toggle').innerHTML = `<i data-lucide="${Store.theme === 'dark' ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+        document.getElementById('sound-toggle').innerHTML = `<i data-lucide="${Store.sound ? 'volume-2' : 'volume-x'}" class="w-4 h-4 ${Store.sound ? '' : 'text-rose-500'}"></i>`;
+        UI.icons();
+      },
+
+      toggleTheme() {
+        Store.theme = Store.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.classList.toggle('dark', Store.theme === 'dark');
+        this.updateNavbar();
+      },
+
+      toggleSound() {
+        Store.sound = !Store.sound;
+        this.updateNavbar();
+        UI.toast(Store.sound ? 'Ovoz yoqildi' : 'Ovoz o‘chirildi', 'info');
+      },
+
+      navigateHome() {
+        Store.clearTimers();
+        Backend.unsubscribeRoom();
+        Store.battle = null;
+        Store.activeRoom = null;
+        BgEngine.setMood('dashboard');
+        if (!Store.user) this.renderAuthEntry();
+        else if (Store.user.role === 'teacher') this.renderTeacherDashboard();
+        else this.renderStudentArena();
+      },
+
+      logout() {
+        UI.confirm('Tizimdan chiqish', 'Haqiqatan ham hisobdan chiqmoqchimisiz?', async () => {
+          Store.clearTimers();
+          Backend.unsubscribeRoom();
+          Store.user = null;
+          await Backend.saveSession(null);
+          UI.toast('Tizimdan chiqildi', 'info');
+          this.renderAuthEntry();
+        }, 'Chiqish');
+      },
+
+      openProfileModal() {
+        const isTeacher = Store.user.role === 'teacher';
+        let selAv = Store.user.avatar || 'av1';
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+            <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 animate-fade-up max-h-[90dvh] overflow-y-auto">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-lg">Profilni tahrirlash</h3>
+                <button onclick="UI.closeModal()" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <form id="prof-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1.5">Ismingiz</label>
+                  <input id="pf-name" required maxlength="32" value="${UI.esc(Store.user.name)}" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-sm outline-none focus:border-indigo-500" />
+                </div>
+                ${isTeacher ? `
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">Fan yoki kafedra</label>
+                    <input id="pf-subject" maxlength="40" value="${UI.esc(Store.user.subject || '')}" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-sm outline-none focus:border-indigo-500" />
+                  </div>
+                ` : ''}
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1.5">Hayvoncha avatar</label>
+                  <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                    ${AVATARS.map(a => `
+                      <button type="button" data-av="${a.id}" title="${a.name}" class="pf-av-btn p-1 rounded-xl border-2 transition ${a.id === selAv ? 'border-indigo-500 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}">
+                        <div class="w-full aspect-square rounded-lg overflow-hidden">${a.svg}</div>
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="UI.closeModal()" class="touch-target px-4 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold">Bekor qilish</button>
+                  <button type="submit" class="touch-target px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Saqlash</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+        UI.icons();
+        document.querySelectorAll('.pf-av-btn').forEach(btn => {
+          btn.onclick = () => {
+            selAv = btn.dataset.av;
+            document.querySelectorAll('.pf-av-btn').forEach(b => {
+              b.className = `pf-av-btn p-1 rounded-xl border-2 transition ${b.dataset.av === selAv ? 'border-indigo-500 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}`;
+            });
+          };
+        });
+        document.getElementById('prof-form').onsubmit = async (e) => {
+          e.preventDefault();
+          Store.user.name = document.getElementById('pf-name').value.trim();
+          if (isTeacher) {
+            Store.user.subject = document.getElementById('pf-subject').value.trim() || 'Umumiy fanlar';
+            await Backend.updateTeacherProfile(Store.user);
+          }
+          Store.user.avatar = selAv;
+          await Backend.saveSession(Store.user);
+          UI.closeModal(); this.updateNavbar(); this.refreshCurrentView();
+          UI.toast('Profil yangilandi', 'success');
+        };
+      },
+
+      /*************************************************************************
+       * VIEW 1: DEDICATED STUDENT & TEACHER AUTH ENTRY SCREEN
+       *************************************************************************/
+      renderAuthEntry() {
+        Store.view = 'auth';
+        this.updateNavbar();
+        let stuAv = AVATARS[0].id;
+        let regAv = AVATARS[2].id;
+
+        document.getElementById('app').innerHTML = `
+          <div class="flex-1 flex flex-col justify-center py-4 sm:py-8">
+            <div class="w-full max-w-3xl mx-auto animate-fade-up">
+              <!-- Top Hero -->
+              <div class="text-center mb-6">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-600 dark:text-cyan-300 font-bold text-xs tracking-wide mb-3">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+                  <span>ONLAYN BILIMLAR BELLASHUVI</span>
+                </div>
+                <h1 class="font-display font-extrabold fluid-h1 tracking-tight">Quiz Battle</h1>
+                <p class="text-slate-600 dark:text-slate-400 text-xs sm:text-sm mt-1.5 max-w-md mx-auto">
+                  Talabalar uchun tezkor PIN kirish, o‘qituvchilar uchun esa himoyalangan shaxsiy kabinet.
+                </p>
+              </div>
+
+              <!-- Portal Switcher -->
+              <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl glass-card mb-5 max-w-md mx-auto">
+                <button onclick="Store.authPortal='student'; App.renderAuthEntry()" class="touch-target rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition ${Store.authPortal === 'student' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' : 'text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5'}">
+                  <i data-lucide="graduation-cap" class="w-4 h-4"></i><span>Talaba kirishi</span>
+                </button>
+                <button onclick="Store.authPortal='teacher'; App.renderAuthEntry()" class="touch-target rounded-xl font-bold text-xs sm:text-sm flex items-center justify-center gap-2 transition ${Store.authPortal === 'teacher' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/25' : 'text-slate-600 dark:text-slate-300 hover:bg-white/40 dark:hover:bg-white/5'}">
+                  <i data-lucide="shield-check" class="w-4 h-4"></i><span>O‘qituvchi portali</span>
+                </button>
+              </div>
+
+              <!-- Portal Content -->
+              ${Store.authPortal === 'student' ? `
+                <div class="glass-card rounded-3xl p-5 sm:p-8 space-y-5">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">Ismingiz *</label>
+                      <input id="stu-name" type="text" maxlength="22" placeholder="Masalan: Sardorbek" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 focus:border-indigo-500 outline-none font-bold text-sm sm:text-base" />
+                    </div>
+                    <div>
+                      <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1.5">6-xonali Jonli PIN (ixtiyoriy)</label>
+                      <input id="stu-pin" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="w-full px-4 py-3.5 rounded-2xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 focus:border-indigo-500 outline-none font-mono font-bold text-base tracking-[0.2em] text-center" />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Hayvoncha avatar tanlang</label>
+                    <div class="grid grid-cols-4 sm:grid-cols-6 gap-2">
+                      ${AVATARS.map((a, i) => `
+                        <button type="button" data-av="${a.id}" class="stu-av-btn p-1.5 rounded-2xl border-2 transition flex flex-col items-center gap-1 ${i === 0 ? 'border-indigo-500 bg-indigo-500/10 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}">
+                          <div class="w-full aspect-square rounded-xl overflow-hidden">${a.svg}</div>
+                          <span class="text-[10px] font-bold truncate w-full text-center">${a.name}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div id="stu-err" class="hidden text-xs font-bold text-rose-500 bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 rounded-xl"></div>
+
+                  <button id="stu-enter-btn" class="touch-target w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-display font-bold text-sm sm:text-base shadow-xl shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+                    <span>Kirish va bellashish</span><i data-lucide="arrow-right" class="w-5 h-5"></i>
+                  </button>
+                </div>
+              ` : `
+                <div class="glass-card rounded-3xl p-5 sm:p-8 max-w-xl mx-auto">
+                  <!-- Login / Register Tabs -->
+                  <div class="flex border-b border-slate-200 dark:border-white/10 mb-5">
+                    <button onclick="Store.teacherAuthTab='login'; App.renderAuthEntry()" class="flex-1 pb-3 text-sm font-bold border-b-2 transition ${Store.teacherAuthTab === 'login' ? 'border-indigo-500 text-indigo-600 dark:text-cyan-400' : 'border-transparent text-slate-500'}">Kirish</button>
+                    <button onclick="Store.teacherAuthTab='register'; App.renderAuthEntry()" class="flex-1 pb-3 text-sm font-bold border-b-2 transition ${Store.teacherAuthTab === 'register' ? 'border-indigo-500 text-indigo-600 dark:text-cyan-400' : 'border-transparent text-slate-500'}">Ro‘yxatdan o‘tish</button>
+                  </div>
+
+                  <div id="tchr-err" class="hidden mb-4 text-xs font-bold text-rose-500 bg-rose-500/10 border border-rose-500/25 px-3.5 py-2.5 rounded-xl"></div>
+
+                  ${Store.teacherAuthTab === 'login' ? `
+                    <form id="tchr-login-form" class="space-y-4">
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5">Email manzil</label>
+                        <input id="tl-email" type="email" required placeholder="teacher@quizbattle.uz" class="w-full px-4 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5">Parol</label>
+                        <div class="relative">
+                          <input id="tl-pass" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-3 pr-12 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                          <button type="button" onclick="App.togglePwd('tl-pass')" class="absolute right-2 top-1/2 -translate-y-1/2 p-2 text-slate-400 hover:text-indigo-500"><i data-lucide="eye" class="w-4 h-4"></i></button>
+                        </div>
+                      </div>
+                      <label class="flex items-center gap-2 text-xs font-semibold text-slate-500 cursor-pointer select-none">
+                        <input id="tl-rem" type="checkbox" checked class="w-4 h-4 rounded accent-indigo-600" />
+                        <span>Meni eslab qolish</span>
+                      </label>
+                      <button type="submit" class="touch-target w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/25 transition">O‘qituvchi kabinetiga kirish</button>
+                      <button type="button" id="demo-tchr-btn" class="touch-target w-full py-3 rounded-2xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-600 dark:text-emerald-400 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i><span>Demo o‘qituvchi sifatida kirish</span>
+                      </button>
+                    </form>
+                  ` : `
+                    <form id="tchr-reg-form" class="space-y-3.5">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-xs font-bold text-slate-500 mb-1">Ism va familiya *</label>
+                          <input id="tr-name" type="text" required maxlength="35" placeholder="Dilshod Karimov" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-500 mb-1">Fan yoki kafedra *</label>
+                          <input id="tr-subj" type="text" required maxlength="35" placeholder="Informatika" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1">Email manzil *</label>
+                        <input id="tr-email" type="email" required placeholder="dilshod@maktab.uz" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                      </div>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                          <label class="block text-xs font-bold text-slate-500 mb-1">Parol (kamida 6 belgi) *</label>
+                          <input id="tr-pass" type="password" required minlength="6" oninput="App.updatePwdStrength(this.value)" placeholder="••••••" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                          <div id="pwd-strength" class="mt-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="h-full w-0 transition-all"></div></div>
+                        </div>
+                        <div>
+                          <label class="block text-xs font-bold text-slate-500 mb-1">Parolni tasdiqlang *</label>
+                          <input id="tr-pass2" type="password" required minlength="6" placeholder="••••••" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 text-sm font-semibold outline-none focus:border-indigo-500" />
+                        </div>
+                      </div>
+                      <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1.5">Avatar tanlang</label>
+                        <div class="grid grid-cols-6 gap-1.5">
+                          ${AVATARS.map(a => `
+                            <button type="button" data-av="${a.id}" title="${a.name}" class="reg-av-btn p-1 rounded-xl border-2 transition ${a.id === regAv ? 'border-indigo-500 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}">
+                              <div class="w-full aspect-square rounded-lg overflow-hidden">${a.svg}</div>
+                            </button>
+                          `).join('')}
+                        </div>
+                      </div>
+                      <button type="submit" class="touch-target w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/25 transition">Ro‘yxatdan o‘tish</button>
+                    </form>
+                  `}
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+        UI.icons();
+
+        // Bind Student Form
+        if (Store.authPortal === 'student') {
+          document.querySelectorAll('.stu-av-btn').forEach(btn => {
+            btn.onclick = () => {
+              stuAv = btn.dataset.av;
+              document.querySelectorAll('.stu-av-btn').forEach(b => {
+                b.className = `stu-av-btn p-1.5 rounded-2xl border-2 transition flex flex-col items-center gap-1 ${b.dataset.av === stuAv ? 'border-indigo-500 bg-indigo-500/10 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}`;
+              });
+            };
+          });
+          document.getElementById('stu-enter-btn').onclick = async () => {
+            const name = document.getElementById('stu-name').value.trim();
+            const pin = document.getElementById('stu-pin').value.trim();
+            const err = document.getElementById('stu-err');
+            if (!name) { err.textContent = 'Iltimos, ismingizni kiriting.'; err.classList.remove('hidden'); return; }
+            err.classList.add('hidden');
+            Store.user = { id: Backend.userId, name, role: 'student', avatar: stuAv, xp: 0, gamesPlayed: 0, totalCorrect: 0, totalAnswered: 0, bestStreak: 0 };
+            await Backend.saveSession(Store.user);
+            if (pin.length >= 4) {
+              const joined = await this.tryJoinPin(pin);
+              if (joined) return;
+            }
+            UI.toast(`Xush kelibsiz, ${name}!`, 'success');
+            this.renderStudentArena();
+          };
+        } else if (Store.teacherAuthTab === 'login') {
+          const showErr = (m) => { const e = document.getElementById('tchr-err'); e.textContent = m; e.classList.remove('hidden'); };
+          document.getElementById('tchr-login-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('tl-email').value;
+            const pass = document.getElementById('tl-pass').value;
+            const rem = document.getElementById('tl-rem').checked;
+            const res = await Backend.loginTeacher(email, pass);
+            if (res.error) return showErr(res.error);
+            Store.user = { ...res.teacher, role: 'teacher' };
+            if (rem) await Backend.saveSession(Store.user);
+            UI.toast(`Xush kelibsiz, ${Store.user.name}!`, 'success');
+            this.renderTeacherDashboard();
+          };
+          document.getElementById('demo-tchr-btn').onclick = async () => {
+            const res = await Backend.loginTeacher('teacher@quizbattle.uz', '123456');
+            if (res.error) return showErr(res.error);
+            Store.user = { ...res.teacher, role: 'teacher' };
+            await Backend.saveSession(Store.user);
+            UI.toast('Demo o‘qituvchi kabinetiga kirildi', 'success');
+            this.renderTeacherDashboard();
+          };
+        } else {
+          document.querySelectorAll('.reg-av-btn').forEach(btn => {
+            btn.onclick = () => {
+              regAv = btn.dataset.av;
+              document.querySelectorAll('.reg-av-btn').forEach(b => {
+                b.className = `reg-av-btn p-1 rounded-xl border-2 transition ${b.dataset.av === regAv ? 'border-indigo-500 scale-105' : 'border-transparent opacity-80 hover:opacity-100'}`;
+              });
+            };
+          });
+          document.getElementById('tchr-reg-form').onsubmit = async (e) => {
+            e.preventDefault();
+            const err = document.getElementById('tchr-err');
+            const name = document.getElementById('tr-name').value;
+            const subject = document.getElementById('tr-subj').value;
+            const email = document.getElementById('tr-email').value;
+            const pass = document.getElementById('tr-pass').value;
+            const pass2 = document.getElementById('tr-pass2').value;
+            if (pass !== pass2) { err.textContent = 'Parollar bir-biriga mos kelmadi.'; err.classList.remove('hidden'); return; }
+            const res = await Backend.registerTeacher({ name, email, subject, password: pass, avatar: regAv });
+            if (res.error) { err.textContent = res.error; err.classList.remove('hidden'); return; }
+            Store.user = { ...res.teacher, role: 'teacher' };
+            await Backend.saveSession(Store.user);
+            UI.toast('Ro‘yxatdan o‘tish muvaffaqiyatli yakunlandi!', 'success');
+            this.renderTeacherDashboard();
+          };
+        }
+      },
+
+      togglePwd(id) {
+        const inp = document.getElementById(id);
+        if (inp) inp.type = inp.type === 'password' ? 'text' : 'password';
+      },
+
+      updatePwdStrength(val) {
+        const bar = document.querySelector('#pwd-strength > div');
+        if (!bar) return;
+        let score = 0;
+        if (val.length >= 6) score += 35;
+        if (val.length >= 9) score += 25;
+        if (/[A-Z0-9]/.test(val)) score += 20;
+        if (/[^A-Za-z0-9]/.test(val)) score += 20;
+        bar.style.width = `${Math.min(100, score)}%`;
+        bar.className = `h-full transition-all ${score < 50 ? 'bg-rose-500' : score < 80 ? 'bg-amber-500' : 'bg-emerald-500'}`;
+      },
+
+      /*************************************************************************
+       * VIEW 2: TEACHER STUDIO DASHBOARD
+       *************************************************************************/
+      renderTeacherDashboard() {
+        Store.view = 'teacher-dashboard';
+        BgEngine.setMood('dashboard');
+        this.updateNavbar();
+
+        const myQuizzes = Store.quizzes.filter(q => q.ownerId === Store.user.id || (!q.ownerId && !q.isStarter));
+        const starterQuizzes = Store.quizzes.filter(q => q.isStarter || q.ownerId === 'system');
+        const totalQ = myQuizzes.reduce((s, q) => s + (q.questions?.length || 0), 0);
+        const avgAcc = Store.history.length ? Math.round(Store.history.reduce((s, h) => s + h.accuracy, 0) / Store.history.length) : 0;
+
+        document.getElementById('app').innerHTML = `
+          <div class="space-y-6 animate-fade-up">
+            <!-- Header -->
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div>
+                <div class="text-xs font-bold uppercase tracking-wider text-indigo-500 dark:text-cyan-400">${UI.esc(Store.user.subject || 'O‘qituvchi studiyasi')}</div>
+                <h1 class="font-display font-extrabold fluid-h2 mt-0.5">Salom, ${UI.esc(Store.user.name)}!</h1>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button onclick="document.getElementById('json-import-input').click()" class="touch-target px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+                  <i data-lucide="upload" class="w-4 h-4"></i><span>Import</span>
+                </button>
+                <button onclick="App.exportQuizzesJSON()" class="touch-target px-3.5 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800/80 hover:bg-slate-300/70 dark:hover:bg-slate-700 font-semibold text-xs sm:text-sm transition flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-4 h-4"></i><span>Eksport</span>
+                </button>
+                <button onclick="App.openQuizModal()" class="touch-target px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/25 transition flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i><span>Yangi test</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+              ${[
+                { label: 'Mening testlarim', val: myQuizzes.length, icon: 'layers', color: 'text-indigo-500 bg-indigo-500/15' },
+                { label: 'Jami savollarim', val: totalQ, icon: 'help-circle', color: 'text-cyan-500 bg-cyan-500/15' },
+                { label: 'Bellashuvlar', val: Store.history.length, icon: 'swords', color: 'text-emerald-500 bg-emerald-500/15' },
+                { label: 'O‘rtacha aniqlik', val: avgAcc + '%', icon: 'target', color: 'text-amber-500 bg-amber-500/15' }
+              ].map(k => `
+                <div class="glass-card rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-[11px] sm:text-xs font-semibold text-slate-500 dark:text-slate-400">${k.label}</div>
+                    <div class="font-display font-extrabold text-2xl sm:text-3xl mt-1">${k.val}</div>
+                  </div>
+                  <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-2xl ${k.color} flex items-center justify-center shrink-0">
+                    <i data-lucide="${k.icon}" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- My Quizzes -->
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl mb-3">Mening testlarim (${myQuizzes.length})</h2>
+              ${myQuizzes.length === 0 ? `
+                <div class="glass-card rounded-3xl p-8 text-center">
+                  <p class="text-sm text-slate-500 dark:text-slate-400">Hali shaxsiy test yaratmagansiz. Yangi test yarating yoki quyidagi tayyor shablonlardan nusxa oling.</p>
+                </div>
+              ` : `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                  ${myQuizzes.map(q => this.renderQuizCard(q, true)).join('')}
+                </div>
+              `}
+            </div>
+
+            <!-- Built-in Starter Templates -->
+            <div>
+              <h2 class="font-display font-extrabold text-lg sm:text-xl mb-3">Tayyor boshlang‘ich testlar</h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                ${starterQuizzes.map(q => this.renderQuizCard(q, false)).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      renderQuizCard(q, isOwner) {
+        return `
+          <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-2.5">
+                <span class="px-2.5 py-1 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-xs truncate">${UI.esc(q.category || 'Umumiy')}</span>
+                <button onclick="UI.copy('${q.pin}', 'PIN nusxalandi: ${q.pin}')" class="px-2.5 py-1 rounded-lg bg-slate-200/70 dark:bg-slate-800 font-mono font-bold text-xs flex items-center gap-1 shrink-0">
+                  <i data-lucide="hash" class="w-3 h-3"></i><span>${UI.esc(q.pin)}</span>
+                </button>
+              </div>
+              <h3 class="font-display font-bold text-lg leading-snug">${UI.esc(q.title)}</h3>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${UI.esc(q.description || 'Tavsif kiritilmagan.')}</p>
+              <div class="flex items-center gap-4 mt-3.5 text-xs font-semibold text-slate-500">
+                <span class="flex items-center gap-1"><i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-400"></i>${q.questions.length} savol</span>
+                <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>${q.questions.reduce((s, x) => s + Number(x.timeLimit || 15), 0)}s</span>
+              </div>
+            </div>
+            <div class="pt-3 border-t border-slate-200/70 dark:border-white/10 space-y-2">
+              <button onclick="App.openLiveLobby('${q.id}')" class="touch-target w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                <i data-lucide="radio" class="w-4 h-4"></i><span>Jonli xona ochish</span>
+              </button>
+              ${isOwner ? `
+                <div class="grid grid-cols-4 gap-1.5">
+                  <button onclick="App.renderQuestionBuilder('${q.id}')" class="touch-target col-span-2 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 font-bold text-xs flex items-center justify-center gap-1.5"><i data-lucide="edit-3" class="w-3.5 h-3.5"></i><span>Savollar</span></button>
+                  <button onclick="App.duplicateQuiz('${q.id}')" title="Nusxalash" class="touch-target rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                  <button onclick="App.deleteQuiz('${q.id}')" title="O‘chirish" class="touch-target rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                </div>
+              ` : `
+                <button onclick="App.duplicateQuiz('${q.id}')" class="touch-target w-full rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-500/25 font-bold text-xs flex items-center justify-center gap-1.5">
+                  <i data-lucide="copy-plus" class="w-4 h-4"></i><span>O‘zimga nusxalash (Klonlash)</span>
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      },
+
+      openQuickLobby() {
+        const playable = Store.quizzes.find(q => q.questions.length > 0);
+        if (!playable) { UI.toast('Avval savollari bor test yarating', 'warning'); return; }
+        this.openLiveLobby(playable.id);
+      },
+
+      exportQuizzesJSON() {
+        const list = Store.quizzes.filter(q => q.ownerId === Store.user.id || q.isStarter);
+        const blob = new Blob([JSON.stringify(list, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `quiz-battle-testlar-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click(); URL.revokeObjectURL(url);
+        UI.toast('Testlar JSON faylga eksport qilindi', 'success');
+      },
+
+      importQuizzesJSON(file) {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const parsed = JSON.parse(e.target.result);
+            const list = Array.isArray(parsed) ? parsed : [parsed];
+            let count = 0;
+            for (const q of list) {
+              if (q && typeof q.title === 'string' && Array.isArray(q.questions)) {
+                const validQ = q.questions.filter(x => x && x.text && Array.isArray(x.options) && x.options.length >= 2);
+                await Backend.saveQuiz({
+                  ...q, id: UI.uid('quiz'), ownerId: Store.user.id, isStarter: false,
+                  pin: UI.pin(), questions: validQ
+                });
+                count++;
+              }
+            }
+            if (count > 0) { UI.toast(`${count} ta test import qilindi`, 'success'); this.renderTeacherDashboard(); }
+            else UI.toast('Yaroqli test tuzilmasi topilmadi', 'error');
+          } catch (err) { UI.toast('JSON faylni o‘qishda xatolik', 'error'); }
+        };
+        reader.readAsText(file);
+      },
+
+      openQuizModal(quizId = null) {
+        const q = quizId ? Store.quizzes.find(x => x.id === quizId) : null;
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+            <div class="glass-card rounded-3xl max-w-lg w-full p-5 sm:p-6 animate-fade-up">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-lg">${q ? 'Testni tahrirlash' : 'Yangi test yaratish'}</h3>
+                <button onclick="UI.closeModal()" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <form id="quiz-form" class="space-y-4">
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Test nomi *</label>
+                  <input id="qf-title" required value="${UI.esc(q?.title || '')}" placeholder="Masalan: Python va Django" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-sm outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Kategoriya</label>
+                  <input id="qf-cat" value="${UI.esc(q?.category || Store.user.subject || '')}" placeholder="Dasturlash, Matematika..." class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 font-semibold text-sm outline-none focus:border-indigo-500" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Tavsif</label>
+                  <textarea id="qf-desc" rows="3" class="w-full px-3.5 py-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm outline-none focus:border-indigo-500 resize-none">${UI.esc(q?.description || '')}</textarea>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="UI.closeModal()" class="touch-target px-4 py-2 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold">Bekor qilish</button>
+                  <button type="submit" class="touch-target px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">Saqlash</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+        UI.icons();
+        document.getElementById('quiz-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const title = document.getElementById('qf-title').value.trim();
+          const category = document.getElementById('qf-cat').value.trim() || 'Umumiy';
+          const description = document.getElementById('qf-desc').value.trim();
+          if (q) {
+            await Backend.saveQuiz({ ...q, title, category, description });
+            UI.closeModal(); UI.toast('Test yangilandi', 'success'); this.renderTeacherDashboard();
+          } else {
+            const nq = { id: UI.uid('quiz'), ownerId: Store.user.id, isStarter: false, title, category, description, pin: UI.pin(), createdAt: new Date().toISOString().slice(0, 10), questions: [] };
+            await Backend.saveQuiz(nq);
+            UI.closeModal(); UI.toast('Yangi test yaratildi', 'success'); this.renderQuestionBuilder(nq.id);
+          }
+        };
+      },
+
+      async duplicateQuiz(id) {
+        const orig = Store.quizzes.find(q => q.id === id);
+        if (!orig) return;
+        const copy = JSON.parse(JSON.stringify(orig));
+        copy.id = UI.uid('quiz'); copy.ownerId = Store.user.id; copy.isStarter = false;
+        copy.title = `${orig.title} (Nusxa)`; copy.pin = UI.pin();
+        await Backend.saveQuiz(copy);
+        UI.toast('Test shaxsiy bazangizga nusxalandi', 'success');
+        this.renderTeacherDashboard();
+      },
+
+      deleteQuiz(id) {
+        const q = Store.quizzes.find(x => x.id === id);
+        if (!q) return;
+        UI.confirm('Testni o‘chirish', `"${q.title}" testini o‘chirmoqchimisiz?`, async () => {
+          await Backend.deleteQuiz(id);
+          UI.toast('Test o‘chirildi', 'info');
+          this.renderTeacherDashboard();
+        });
+      },
+
+      /*************************************************************************
+       * VIEW 3: QUESTION BUILDER
+       *************************************************************************/
+      renderQuestionBuilder(quizId) {
+        Store.view = 'question-builder';
+        Store.activeQuizId = quizId;
+        this.updateNavbar();
+        const quiz = Store.quizzes.find(q => q.id === quizId);
+        if (!quiz) return this.renderTeacherDashboard();
+
+        const diffMap = { easy: 'Oson', medium: 'O‘rta', hard: 'Qiyin' };
+        document.getElementById('app').innerHTML = `
+          <div class="space-y-5 animate-fade-up">
+            <div class="glass-card rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <button onclick="App.renderTeacherDashboard()" class="touch-target flex items-center justify-center rounded-xl bg-slate-200/70 dark:bg-slate-800"><i data-lucide="arrow-left" class="w-4 h-4"></i></button>
+                <div class="min-w-0">
+                  <div class="text-xs font-bold uppercase text-indigo-500 dark:text-cyan-400">Savollar konstruktori</div>
+                  <h1 class="font-display font-extrabold text-lg sm:text-2xl truncate">${UI.esc(quiz.title)}</h1>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="App.openQuizModal('${quiz.id}')" class="touch-target px-3.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 font-bold text-xs flex items-center gap-1.5"><i data-lucide="pencil" class="w-3.5 h-3.5"></i><span>Tahrirlash</span></button>
+                <button onclick="App.openQuestionModal('${quiz.id}')" class="touch-target flex-1 sm:flex-none px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>Savol qo‘shish</span></button>
+              </div>
+            </div>
+
+            ${quiz.questions.length === 0 ? `
+              <div class="glass-card rounded-3xl p-10 text-center">
+                <h3 class="font-display font-bold text-lg">Savollar hali qo‘shilmagan</h3>
+                <button onclick="App.openQuestionModal('${quiz.id}')" class="touch-target mt-4 px-5 rounded-xl bg-indigo-600 text-white font-bold text-xs">Birinchi savolni qo‘shish</button>
+              </div>
+            ` : `
+              <div class="space-y-3.5">
+                ${quiz.questions.map((q, idx) => `
+                  <div class="glass-card rounded-3xl p-4 sm:p-5">
+                    <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 mb-3">
+                      <div class="flex items-start gap-3">
+                        <span class="w-8 h-8 rounded-xl bg-indigo-600 text-white font-mono font-bold text-sm flex items-center justify-center shrink-0">${idx + 1}</span>
+                        <div>
+                          <div class="flex flex-wrap items-center gap-1.5 mb-1.5">
+                            <span class="px-2 py-0.5 rounded-md bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 text-[11px] font-bold">${q.type === 'tf' ? 'To‘g‘ri/Noto‘g‘ri' : '4-variantli'}</span>
+                            <span class="px-2 py-0.5 rounded-md bg-slate-200/80 dark:bg-slate-800 text-[11px] font-mono font-bold">${q.timeLimit}s</span>
+                            <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-600 dark:text-amber-300 text-[11px] font-bold">${diffMap[q.difficulty] || 'O‘rta'}</span>
+                            ${q.multiplier === 2 ? `<span class="px-2 py-0.5 rounded-md bg-fuchsia-600 text-white text-[11px] font-bold">2x BALL</span>` : ''}
+                          </div>
+                          <h3 class="font-bold text-sm sm:text-base">${UI.esc(q.text)}</h3>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="App.moveQuestion('${quiz.id}', ${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="touch-target rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center disabled:opacity-30"><i data-lucide="chevron-up" class="w-4 h-4"></i></button>
+                        <button onclick="App.moveQuestion('${quiz.id}', ${idx}, 1)" ${idx === quiz.questions.length - 1 ? 'disabled' : ''} class="touch-target rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center disabled:opacity-30"><i data-lucide="chevron-down" class="w-4 h-4"></i></button>
+                        <button onclick="App.openQuestionModal('${quiz.id}', '${q.id}')" class="touch-target rounded-xl bg-slate-200/70 dark:bg-slate-800 flex items-center justify-center"><i data-lucide="pencil" class="w-4 h-4"></i></button>
+                        <button onclick="App.deleteQuestion('${quiz.id}', '${q.id}')" class="touch-target rounded-xl bg-rose-500/10 text-rose-500 flex items-center justify-center"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                      </div>
+                    </div>
+                    ${q.code ? `<pre class="mb-3 p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-xs overflow-x-auto border border-white/10"><code>${UI.esc(q.code)}</code></pre>` : ''}
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      ${q.options.map((opt, oi) => `
+                        <div class="px-3 py-2 rounded-xl border text-xs font-semibold flex items-center justify-between ${oi === q.correctIndex ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-600 dark:text-emerald-300' : 'border-slate-200 dark:border-white/10 bg-slate-100/50 dark:bg-slate-900/50'}">
+                          <span>${UI.esc(opt)}</span>
+                          ${oi === q.correctIndex ? `<i data-lucide="check" class="w-3.5 h-3.5 shrink-0"></i>` : ''}
+                        </div>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+        `;
+        UI.icons();
+      },
+
+      async moveQuestion(quizId, idx, dir) {
+        const quiz = Store.quizzes.find(q => q.id === quizId);
+        if (!quiz) return;
+        const target = idx + dir;
+        if (target < 0 || target >= quiz.questions.length) return;
+        [quiz.questions[idx], quiz.questions[target]] = [quiz.questions[target], quiz.questions[idx]];
+        await Backend.saveQuiz(quiz);
+        this.renderQuestionBuilder(quizId);
+      },
+
+      openQuestionModal(quizId, qId = null) {
+        const quiz = Store.quizzes.find(q => q.id === quizId);
+        if (!quiz) return;
+        const q = qId ? quiz.questions.find(x => x.id === qId) : null;
+        const qType = q?.type || 'mcq';
+
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-3 sm:p-4 overflow-y-auto">
+            <div class="glass-card rounded-3xl max-w-2xl w-full p-5 sm:p-6 my-auto max-h-[92dvh] overflow-y-auto animate-fade-up">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="font-display font-bold text-lg">${q ? 'Savolni tahrirlash' : 'Yangi savol qo‘shish'}</h3>
+                <button onclick="UI.closeModal()" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <form id="q-form" class="space-y-4">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Tur</label>
+                    <select id="qb-type" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+                      <option value="mcq" ${qType === 'mcq' ? 'selected' : ''}>4-variantli</option>
+                      <option value="tf" ${qType === 'tf' ? 'selected' : ''}>To‘g‘ri/Noto‘g‘ri</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Vaqt</label>
+                    <select id="qb-time" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+                      ${[5, 10, 15, 20, 30, 45, 60].map(t => `<option value="${t}" ${(q?.timeLimit || 20) == t ? 'selected' : ''}>${t}s</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Qiyinlik</label>
+                    <select id="qb-diff" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+                      <option value="easy" ${q?.difficulty === 'easy' ? 'selected' : ''}>Oson</option>
+                      <option value="medium" ${(!q || q.difficulty === 'medium') ? 'selected' : ''}>O‘rta</option>
+                      <option value="hard" ${q?.difficulty === 'hard' ? 'selected' : ''}>Qiyin</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Ball</label>
+                    <select id="qb-mult" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-bold">
+                      <option value="1" ${(q?.multiplier || 1) == 1 ? 'selected' : ''}>1x Oddiy</option>
+                      <option value="2" ${q?.multiplier == 2 ? 'selected' : ''}>2x Ball</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Savol matni *</label>
+                  <textarea id="qb-text" rows="2" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold resize-none">${UI.esc(q?.text || '')}</textarea>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Kod bloki (ixtiyoriy)</label>
+                    <textarea id="qb-code" rows="2" placeholder="console.log('Salom');" class="w-full px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-slate-950 text-emerald-300 font-mono text-xs resize-none">${UI.esc(q?.code || '')}</textarea>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Rasm URL (ixtiyoriy)</label>
+                    <input id="qb-img" type="url" value="${UI.esc(q?.imageUrl || '')}" placeholder="https://..." class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs" />
+                  </div>
+                </div>
+                <div id="qb-options-area"></div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-500 mb-1">Tushuntirish</label>
+                  <input id="qb-exp" type="text" value="${UI.esc(q?.explanation || '')}" placeholder="Nima uchun bu javob to‘g‘ri?" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm" />
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                  <button type="button" onclick="UI.closeModal()" class="touch-target px-4 rounded-xl bg-slate-200/70 dark:bg-slate-800 font-bold text-xs">Bekor qilish</button>
+                  <button type="submit" class="touch-target px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">Saqlash</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        `;
+        UI.icons();
+
+        const renderOpts = (type) => {
+          const area = document.getElementById('qb-options-area');
+          if (type === 'tf') {
+            area.innerHTML = `
+              <label class="block text-xs font-bold text-slate-500 mb-1">To‘g‘ri javob</label>
+              <select id="qb-correct" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold">
+                <option value="0" ${(q?.correctIndex || 0) === 0 ? 'selected' : ''}>To‘g‘ri</option>
+                <option value="1" ${q?.correctIndex === 1 ? 'selected' : ''}>Noto‘g‘ri</option>
+              </select>
+            `;
+          } else {
+            const opts = q?.type === 'mcq' ? q.options : ['', '', '', ''];
+            area.innerHTML = `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3">
+                ${['A', 'B', 'C', 'D'].map((l, i) => `<input id="qb-opt-${i}" required value="${UI.esc(opts[i] || '')}" placeholder="${l} varianti *" class="px-3.5 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold" />`).join('')}
+              </div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">To‘g‘ri variant</label>
+              <select id="qb-correct" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-bold">
+                ${['A', 'B', 'C', 'D'].map((l, i) => `<option value="${i}" ${(q?.correctIndex || 0) === i ? 'selected' : ''}>${l} varianti</option>`).join('')}
+              </select>
+            `;
+          }
+        };
+        renderOpts(qType);
+        document.getElementById('qb-type').onchange = (e) => renderOpts(e.target.value);
+
+        document.getElementById('q-form').onsubmit = async (e) => {
+          e.preventDefault();
+          const type = document.getElementById('qb-type').value;
+          const options = type === 'tf' ? ['To‘g‘ri', 'Noto‘g‘ri'] : [0, 1, 2, 3].map(i => document.getElementById(`qb-opt-${i}`).value.trim());
+          const payload = {
+            id: q ? q.id : UI.uid('q'), type,
+            text: document.getElementById('qb-text').value.trim(),
+            code: document.getElementById('qb-code').value.trim(),
+            imageUrl: document.getElementById('qb-img').value.trim(),
+            options, correctIndex: Number(document.getElementById('qb-correct').value),
+            timeLimit: Number(document.getElementById('qb-time').value),
+            difficulty: document.getElementById('qb-diff').value,
+            multiplier: Number(document.getElementById('qb-mult').value),
+            explanation: document.getElementById('qb-exp').value.trim()
+          };
+          if (q) Object.assign(q, payload);
+          else quiz.questions.push(payload);
+          await Backend.saveQuiz(quiz);
+          UI.closeModal(); UI.toast(q ? 'Savol yangilandi' : 'Savol qo‘shildi', 'success');
+          this.renderQuestionBuilder(quizId);
+        };
+      },
+
+      deleteQuestion(quizId, qId) {
+        const quiz = Store.quizzes.find(q => q.id === quizId);
+        if (!quiz) return;
+        UI.confirm('Savolni o‘chirish', 'Ushbu savolni o‘chirmoqchimisiz?', async () => {
+          quiz.questions = quiz.questions.filter(x => x.id !== qId);
+          await Backend.saveQuiz(quiz);
+          this.renderQuestionBuilder(quizId);
+        });
+      },
+
+      /*************************************************************************
+       * VIEW 4: REAL-TIME MULTIPLAYER LIVE LOBBY (WITH KICK SUPPORT)
+       *************************************************************************/
+      async openLiveLobby(quizId) {
+        const quiz = Store.quizzes.find(q => q.id === quizId);
+        if (!quiz || quiz.questions.length === 0) { UI.toast('Avval testga savol qo‘shing', 'warning'); return; }
+        Store.clearTimers();
+        Store.view = 'live-lobby';
+        BgEngine.setMood('battle');
+        this.updateNavbar();
+
+        const pin = UI.pin();
+        const room = {
+          pin, quizId: quiz.id, quizTitle: quiz.title, hostId: Backend.userId,
+          mode: 'classic', status: 'waiting', createdAt: new Date().toISOString(),
+          players: {
+            [Backend.userId]: { id: Backend.userId, name: Store.user.name, avatar: Store.user.avatar, isBot: false, score: 0, streak: 0, maxStreak: 0 }
+          }
+        };
+        await Backend.createRoom(room);
+        this.renderLiveLobby();
+      },
+
+      renderLiveLobby() {
+        const room = Store.activeRoom;
+        if (!room) return this.navigateHome();
+        const isHost = room.hostId === Backend.userId;
+
+        document.getElementById('app').innerHTML = `
+          <div class="max-w-4xl w-full mx-auto space-y-5 animate-fade-up">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 text-center">
+              <div class="flex items-center justify-between mb-4">
+                <button onclick="App.navigateHome()" class="touch-target px-3.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="arrow-left" class="w-4 h-4"></i><span>Chiqish</span>
+                </button>
+                <span class="px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-500 text-xs font-bold flex items-center gap-1.5">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>JONLI XONA</span>
+                </span>
+              </div>
+
+              <h1 class="font-display font-extrabold fluid-h2">${UI.esc(room.quizTitle)}</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Talabalar ushbu 6-xonali PIN kod bilan real vaqtda qo‘shilishlari mumkin</p>
+
+              <div class="my-5 inline-flex flex-col items-center px-6 sm:px-8 py-4 rounded-3xl bg-indigo-500/10 border border-indigo-500/30">
+                <span class="text-[11px] font-bold uppercase tracking-widest text-indigo-500 dark:text-cyan-400 mb-1">O‘yin PIN kodi</span>
+                <div class="flex items-center gap-3">
+                  <span class="font-mono font-bold text-3xl sm:text-5xl tracking-[0.18em]">${room.pin}</span>
+                  <button onclick="UI.copy('${room.pin}', 'PIN kod nusxalandi: ${room.pin}')" class="touch-target rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+
+              ${isHost ? `
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-5 text-left">
+                  ${Object.values(GAME_MODES).map(m => `
+                    <button onclick="App.setLobbyMode('${m.id}')" class="p-3 rounded-2xl border transition ${room.mode === m.id ? 'border-indigo-500 bg-indigo-500/15' : 'border-slate-200 dark:border-white/10'}">
+                      <div class="flex items-center gap-1.5 font-bold text-xs sm:text-sm"><i data-lucide="${m.icon}" class="w-4 h-4 text-indigo-400"></i><span>${m.short}</span></div>
+                    </button>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              <div class="rounded-2xl bg-slate-100/70 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 p-4 sm:p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="font-bold text-sm flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-indigo-400"></i>Ishtirokchilar (<span id="lobby-count">0</span>)</span>
+                  ${isHost ? `
+                    <button onclick="App.addLobbyBots()" class="touch-target px-3 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5"><i data-lucide="bot" class="w-4 h-4"></i><span>AI raqiblar</span></button>
+                  ` : ''}
+                </div>
+                <div id="lobby-players" class="flex flex-wrap gap-2 justify-center min-h-[52px]"></div>
+              </div>
+
+              ${isHost ? `
+                <button onclick="App.startLiveRoom()" class="touch-target mt-5 w-full sm:w-auto px-10 py-4 rounded-2xl bg-gradient-to-r from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-display font-bold text-base shadow-xl transition inline-flex items-center justify-center gap-2">
+                  <i data-lucide="play" class="w-5 h-5"></i><span>O‘yinni boshlash</span>
+                </button>
+              ` : `
+                <div class="mt-5 inline-flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-indigo-500/15 text-indigo-500 dark:text-cyan-300 font-semibold text-sm">
+                  <div class="w-4 h-4 rounded-full border-2 border-current border-t-transparent animate-spin"></div>
+                  <span>O‘qituvchi o‘yinni boshlashini kutmoqda...</span>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+        UI.icons();
+        this.updateLobbyUI();
+      },
+
+      async setLobbyMode(mode) {
+        if (!Store.activeRoom) return;
+        await Backend.updateRoom(Store.activeRoom.pin, { mode });
+        this.renderLiveLobby();
+      },
+
+      async addLobbyBots() {
+        if (!Store.activeRoom) return;
+        const players = { ...(Store.activeRoom.players || {}) };
+        let added = 0;
+        BOT_POOL.slice(0, 4).forEach(b => {
+          if (!players[b.id]) {
+            players[b.id] = { id: b.id, name: b.name, avatar: b.avatar, isBot: true, accuracy: b.accuracy, speedFactor: b.speedFactor, score: 0, streak: 0, maxStreak: 0 };
+            added++;
+          }
+        });
+        if (added > 0) { SoundEngine.join(); await Backend.updateRoom(Store.activeRoom.pin, { players }); this.updateLobbyUI(); UI.toast(`${added} ta AI raqib qo‘shildi`, 'success'); }
+      },
+
+      async kickFromLobby(targetId) {
+        if (!Store.activeRoom) return;
+        await Backend.kickPlayer(Store.activeRoom.pin, targetId);
+        this.updateLobbyUI();
+        UI.toast('Ishtirokchi xonadan chiqarildi', 'info');
+      },
+
+      updateLobbyUI() {
+        const room = Store.activeRoom;
+        const el = document.getElementById('lobby-players');
+        const cnt = document.getElementById('lobby-count');
+        if (!room || !el) return;
+        const isHost = room.hostId === Backend.userId;
+        const list = Object.values(room.players || {});
+        if (cnt) cnt.textContent = list.length;
+        el.innerHTML = list.map(p => `
+          <div class="px-3 py-2 rounded-xl border flex items-center gap-2 text-xs font-bold ${p.id === Backend.userId ? 'bg-indigo-600 text-white border-indigo-400' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-white/10'}">
+            <div class="w-6 h-6 rounded-md overflow-hidden shrink-0">${getAvatarSvg(p.avatar)}</div>
+            <span>${UI.esc(p.name)}${p.id === Backend.userId ? ' (Siz)' : ''}</span>
+            ${p.isBot ? `<span class="px-1.5 py-0.5 rounded bg-slate-500/20 text-[10px]">AI</span>` : ''}
+            ${isHost && p.id !== Backend.userId ? `<button onclick="App.kickFromLobby('${p.id}')" title="Chiqarish" class="ml-1 text-rose-400 hover:text-rose-500"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+          </div>
+        `).join('');
+        UI.icons();
+      },
+
+      async startLiveRoom() {
+        if (!Store.activeRoom) return;
+        await Backend.updateRoom(Store.activeRoom.pin, { status: 'playing', startedAt: Date.now() });
+        GameEngine.startFromRoom(Store.activeRoom);
+      },
+
+      /*************************************************************************
+       * VIEW 5: STUDENT HUB
+       *************************************************************************/
+      renderStudentArena() {
+        Store.view = 'student-arena';
+        BgEngine.setMood('dashboard');
+        this.updateNavbar();
+
+        const u = Store.user;
+        const rank = UI.getRank(u.xp || 0);
+        const acc = u.totalAnswered ? Math.round((u.totalCorrect / u.totalAnswered) * 100) : 0;
+        const playable = Store.quizzes.filter(q => q.questions.length > 0 && (!Store.searchQuery || q.title.toLowerCase().includes(Store.searchQuery.toLowerCase()) || (q.category || '').toLowerCase().includes(Store.searchQuery.toLowerCase())));
+
+        document.getElementById('app').innerHTML = `
+          <div class="space-y-6 animate-fade-up">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+              <!-- Live PIN Join -->
+              <div class="lg:col-span-5 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4 border-indigo-500/25">
+                <div>
+                  <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase text-indigo-500 dark:text-cyan-400"><i data-lucide="radio" class="w-3.5 h-3.5"></i><span>Jonli bellashuv</span></div>
+                  <h2 class="font-display font-extrabold text-xl mt-1">PIN kod bilan qo‘shiling</h2>
+                </div>
+                <div class="flex gap-2">
+                  <input id="student-pin" type="text" inputmode="numeric" maxlength="6" placeholder="000000" class="flex-1 min-w-0 px-3 py-3 rounded-2xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/80 font-mono font-bold text-lg tracking-[0.2em] text-center outline-none focus:border-indigo-500" />
+                  <button onclick="App.joinByPin()" class="touch-target px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg transition flex items-center gap-1.5"><span>Kirish</span><i data-lucide="arrow-right" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+
+              <!-- Student XP Profile -->
+              <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-6 flex flex-col justify-between gap-4">
+                <div class="flex items-center gap-4">
+                  <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden shadow-lg ring-2 ring-indigo-500/30 shrink-0">${getAvatarSvg(u.avatar)}</div>
+                  <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2 flex-wrap">
+                      <h1 class="font-display font-extrabold text-xl sm:text-2xl truncate">${UI.esc(u.name)}</h1>
+                      <span class="px-2.5 py-0.5 rounded-full text-xs font-bold border ${rank.bg} ${rank.color}">${rank.title}</span>
+                    </div>
+                    <div class="mt-2">
+                      <div class="flex justify-between text-xs font-semibold text-slate-500 mb-1">
+                        <span class="font-mono">${u.xp || 0} XP</span>
+                        <span>${rank.next ? `Keyingi: ${rank.next} XP` : 'Maksimal!'}</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-indigo-500 via-violet-500 to-cyan-400 rounded-full transition-all duration-700" style="width:${rank.pct}%"></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-3 border-t border-slate-200/70 dark:border-white/10 text-center">
+                  <div><div class="text-[11px] font-semibold text-slate-500">O‘yinlar</div><div class="font-display font-extrabold text-lg sm:text-xl">${u.gamesPlayed || 0}</div></div>
+                  <div><div class="text-[11px] font-semibold text-slate-500">Aniqlik</div><div class="font-display font-extrabold text-lg sm:text-xl text-emerald-500">${acc}%</div></div>
+                  <div><div class="text-[11px] font-semibold text-slate-500">Seriya</div><div class="font-display font-extrabold text-lg sm:text-xl text-amber-500">${u.bestStreak || 0}</div></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Catalog Search -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 class="font-display font-extrabold text-lg sm:text-xl">Testlar katalogi (${playable.length})</h2>
+              <div class="relative w-full sm:w-72">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${UI.esc(Store.searchQuery)}" oninput="Store.searchQuery=this.value; App.renderStudentArena()" placeholder="Test qidirish..." class="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 dark:border-white/10 bg-white/85 dark:bg-slate-900/70 text-sm outline-none focus:border-indigo-500" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+              ${playable.map(q => `
+                <div class="glass-card rounded-3xl p-5 flex flex-col justify-between gap-4">
+                  <div>
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="px-2.5 py-1 rounded-lg bg-cyan-500/15 text-cyan-600 dark:text-cyan-300 font-bold text-xs truncate">${UI.esc(q.category)}</span>
+                      <span class="font-mono text-xs font-bold text-slate-400">#${q.pin}</span>
+                    </div>
+                    <h3 class="font-display font-bold text-lg">${UI.esc(q.title)}</h3>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1.5 line-clamp-2">${UI.esc(q.description)}</p>
+                    <div class="mt-3.5 text-xs font-semibold text-slate-500 flex items-center gap-3">
+                      <span class="flex items-center gap-1"><i data-lucide="list-checks" class="w-3.5 h-3.5 text-indigo-400"></i>${q.questions.length} savol</span>
+                      <span class="flex items-center gap-1"><i data-lucide="clock" class="w-3.5 h-3.5 text-cyan-400"></i>${q.questions.reduce((s, x) => s + Number(x.timeLimit || 15), 0)}s</span>
+                    </div>
+                  </div>
+                  <button onclick="App.openModeModal('${q.id}')" class="touch-target w-full rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+                    <i data-lucide="play" class="w-4 h-4"></i><span>Bellashuvni boshlash</span>
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      openModeModal(quizId) {
+        const q = Store.quizzes.find(x => x.id === quizId);
+        if (!q) return;
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+            <div class="glass-card rounded-3xl max-w-lg w-full p-5 sm:p-6 animate-fade-up max-h-[90dvh] overflow-y-auto">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <div class="text-xs font-bold text-indigo-500 uppercase">Rejimni tanlang</div>
+                  <h3 class="font-display font-bold text-lg">${UI.esc(q.title)}</h3>
+                </div>
+                <button onclick="UI.closeModal()" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${Object.values(GAME_MODES).map(m => `
+                  <button onclick="UI.closeModal(); GameEngine.startSolo('${q.id}', '${m.id}')" class="p-4 rounded-2xl border border-slate-200 dark:border-white/10 hover:border-indigo-500 bg-white/60 dark:bg-slate-900/60 text-left transition">
+                    <div class="w-9 h-9 rounded-xl ${m.color} flex items-center justify-center mb-2"><i data-lucide="${m.icon}" class="w-4 h-4"></i></div>
+                    <div class="font-display font-bold text-sm">${m.name}</div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${m.desc}</p>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      async joinByPin() {
+        const pin = (document.getElementById('student-pin')?.value || '').trim();
+        if (pin.length < 4) { UI.toast('6-xonali PIN kodni kiriting', 'warning'); return; }
+        const ok = await this.tryJoinPin(pin);
+        if (!ok) UI.toast('Bunday PIN kodli xona yoki test topilmadi', 'error');
+      },
+
+      async tryJoinPin(pin) {
+        const roomRes = await Backend.joinRoomByPin(pin, {
+          id: Backend.userId, name: Store.user.name, avatar: Store.user.avatar,
+          isBot: false, score: 0, streak: 0, maxStreak: 0
+        });
+        if (roomRes && roomRes.error) { UI.toast(roomRes.error, 'error'); return true; }
+        if (roomRes) {
+          Store.activeRoom = roomRes; Store.view = 'live-lobby'; SoundEngine.join();
+          UI.toast('Jonli xonaga qo‘shildingiz!', 'success');
+          if (roomRes.status === 'playing') GameEngine.startFromRoom(roomRes);
+          else this.renderLiveLobby();
+          return true;
+        }
+        const quiz = Store.quizzes.find(q => q.pin === pin);
+        if (quiz && quiz.questions.length > 0) { this.openModeModal(quiz.id); return true; }
+        return false;
+      },
+
+      /*************************************************************************
+       * VIEW 6: RESPONSIVE HISTORY & ANALYTICS (CARDS ON MOBILE, TABLE ON DESKTOP)
+       *************************************************************************/
+      renderHistory() {
+        Store.clearTimers();
+        Store.view = 'history';
+        BgEngine.setMood('dashboard');
+        this.updateNavbar();
+
+        const filtered = Store.historyFilter === 'all' ? Store.history : Store.history.filter(h => h.mode === Store.historyFilter);
+        document.getElementById('app').innerHTML = `
+          <div class="space-y-5 animate-fade-up">
+            <div class="glass-card rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h1 class="font-display font-extrabold fluid-h2">Tarix va Analitika</h1>
+                <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">Barcha bellashuvlar statistikasi va CSV eksport.</p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <select onchange="Store.historyFilter=this.value; App.renderHistory()" class="touch-target px-3.5 rounded-xl bg-slate-200/70 dark:bg-slate-800 text-xs font-bold outline-none">
+                  <option value="all" ${Store.historyFilter === 'all' ? 'selected' : ''}>Barcha rejimlar</option>
+                  ${Object.values(GAME_MODES).map(m => `<option value="${m.id}" ${Store.historyFilter === m.id ? 'selected' : ''}>${m.short}</option>`).join('')}
+                </select>
+                <button onclick="App.exportHistoryCSV()" class="touch-target px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs flex items-center gap-1.5"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i><span>CSV Eksport</span></button>
+              </div>
+            </div>
+
+            ${filtered.length === 0 ? `
+              <div class="glass-card rounded-3xl p-10 text-center">
+                <h3 class="font-display font-bold text-lg">Tarix hozircha bo‘sh</h3>
+              </div>
+            ` : `
+              <!-- Mobile Card List (<768px) -->
+              <div class="md:hidden space-y-3">
+                ${filtered.map(h => {
+                  const m = GAME_MODES[h.mode] || GAME_MODES.classic;
+                  return `
+                    <div class="glass-card rounded-2xl p-4 space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div>
+                          <div class="font-bold text-sm">${UI.esc(h.quizTitle)}</div>
+                          <div class="text-[11px] font-mono text-slate-500">${UI.formatDate(h.date)}</div>
+                        </div>
+                        <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${m.color}">${m.short}</span>
+                      </div>
+                      <div class="flex items-center justify-between text-xs pt-2 border-t border-slate-200/70 dark:border-white/10">
+                        <span class="font-mono font-bold text-indigo-500 dark:text-cyan-400">${h.score} ball (${h.accuracy}%)</span>
+                        <button onclick="App.openHistoryDetail('${h.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold">Batafsil</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <!-- Desktop Table (>=768px) -->
+              <div class="hidden md:block glass-card rounded-3xl overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead>
+                    <tr class="border-b border-slate-200 dark:border-white/10 text-xs font-bold uppercase text-slate-500">
+                      <th class="p-4">Sana</th><th class="p-4">Test</th><th class="p-4">Rejim</th><th class="p-4">G‘olib</th><th class="p-4">Ball / Aniqlik</th><th class="p-4 text-right">Tahlil</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-200/60 dark:divide-white/5 text-sm">
+                    ${filtered.map(h => {
+                      const m = GAME_MODES[h.mode] || GAME_MODES.classic;
+                      return `
+                        <tr class="hover:bg-slate-200/40 dark:hover:bg-white/5 transition">
+                          <td class="p-4 text-xs font-mono text-slate-500 whitespace-nowrap">${UI.formatDate(h.date)}</td>
+                          <td class="p-4 font-bold">${UI.esc(h.quizTitle)}</td>
+                          <td class="p-4"><span class="px-2.5 py-1 rounded-lg text-xs font-bold inline-flex items-center gap-1 ${m.color}"><i data-lucide="${m.icon}" class="w-3 h-3"></i>${m.short}</span></td>
+                          <td class="p-4 font-semibold">${UI.esc(h.winnerName)}</td>
+                          <td class="p-4 font-mono font-bold text-indigo-500 dark:text-cyan-400">${h.score} <span class="text-xs text-emerald-500 ml-1">(${h.accuracy}%)</span></td>
+                          <td class="p-4 text-right"><button onclick="App.openHistoryDetail('${h.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-300 font-bold text-xs">Batafsil</button></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `}
+          </div>
+        `;
+        UI.icons();
+      },
+
+      exportHistoryCSV() {
+        if (!Store.history.length) { UI.toast('Eksport uchun ma’lumot yo‘q', 'warning'); return; }
+        const headers = ['Sana', 'Test', 'Rejim', 'Ishtirokchi', 'O‘rin', 'Ball', 'Aniqlik (%)', 'G‘olib'];
+        const rows = Store.history.map(h => [
+          UI.formatDate(h.date), `"${(h.quizTitle || '').replace(/"/g, '""')}"`, h.mode,
+          `"${(h.playerName || '').replace(/"/g, '""')}"`, h.rank, h.score, h.accuracy, `"${(h.winnerName || '').replace(/"/g, '""')}"`
+        ]);
+        const csv = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = `quiz-battle-natijalar-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click(); URL.revokeObjectURL(url);
+        UI.toast('CSV fayl yuklab olindi', 'success');
+      },
+
+      openHistoryDetail(id) {
+        const h = Store.history.find(x => x.id === id);
+        if (!h) return;
+        document.getElementById('modal-root').innerHTML = `
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-3 sm:p-4">
+            <div class="glass-card rounded-3xl max-w-3xl w-full p-5 sm:p-6 max-h-[90dvh] overflow-y-auto animate-fade-up">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="font-display font-bold text-lg sm:text-xl">${UI.esc(h.quizTitle)}</h3>
+                  <p class="text-xs text-slate-500">${UI.formatDate(h.date)} • ${h.rank}-o‘rin • Aniqlik: ${h.accuracy}%</p>
+                </div>
+                <button onclick="UI.closeModal()" class="touch-target flex items-center justify-center rounded-xl hover:bg-slate-200/70 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4"></i></button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Reyting</h4>
+                  <div class="space-y-2">
+                    ${(h.leaderboard || []).map(p => `
+                      <div class="flex items-center justify-between p-2.5 rounded-xl ${p.isPlayer ? 'bg-indigo-500/15 border border-indigo-500/40' : 'bg-slate-100/70 dark:bg-slate-900/60'}">
+                        <div class="flex items-center gap-2 min-w-0">
+                          <span class="font-mono font-bold text-xs w-5">#${p.rank}</span>
+                          <div class="w-6 h-6 rounded-md overflow-hidden shrink-0">${getAvatarSvg(p.avatar)}</div>
+                          <span class="font-bold text-xs truncate">${UI.esc(p.name)}</span>
+                        </div>
+                        <span class="font-mono font-bold text-sm text-indigo-500 dark:text-cyan-400 shrink-0">${p.score}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+                <div>
+                  <h4 class="font-bold text-xs uppercase text-slate-500 mb-2">Savollar tahlili</h4>
+                  <div class="space-y-2 max-h-64 overflow-y-auto pr-1">
+                    ${(h.answersLog || []).map((l, i) => `
+                      <div class="p-3 rounded-xl border text-xs ${l.isCorrect ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}">
+                        <div class="font-bold">${i + 1}. ${UI.esc(l.questionText)}</div>
+                        <div class="mt-1 opacity-80">Javob: ${l.selectedIndex === -1 ? 'Vaqt tugadi' : UI.esc(l.options[l.selectedIndex])} • +${l.pointsEarned}</div>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+        UI.icons();
+      }
+    };
+
+    /***************************************************************************
+     * 8. KAHOOT-STYLE LIVE BATTLE ENGINE
+     ***************************************************************************/
+    const GameEngine = {
+      startSolo(quizId, mode = 'classic', customQuestions = null) {
+        const orig = Store.quizzes.find(q => q.id === quizId);
+        if (!orig) return;
+        const quiz = JSON.parse(JSON.stringify(orig));
+        if (customQuestions) quiz.questions = customQuestions;
+
+        const participants = [{
+          id: Backend.userId, name: Store.user.name, avatar: Store.user.avatar,
+          isPlayer: true, isBot: false, score: 0, prevRank: 1, streak: 0, maxStreak: 0, lastDelta: 0
+        }];
+        if (mode !== 'practice') {
+          BOT_POOL.slice(0, 4).forEach((b, i) => participants.push({ ...b, isPlayer: false, isBot: true, score: 0, prevRank: i + 2, streak: 0, lastDelta: 0 }));
+        }
+        this.bootBattle(quiz, mode, participants, null);
+      },
+
+      startFromRoom(room) {
+        const orig = Store.quizzes.find(q => q.id === room.quizId);
+        if (!orig) { UI.toast('Test topilmadi', 'error'); return; }
+        const quiz = JSON.parse(JSON.stringify(orig));
+        const participants = Object.values(room.players || {}).map((p, i) => ({
+          ...p, isPlayer: p.id === Backend.userId, prevRank: i + 1, lastDelta: 0
+        }));
+        this.bootBattle(quiz, room.mode || 'classic', participants, room.pin);
+      },
+
+      bootBattle(quiz, mode, participants, roomPin) {
+        Store.clearTimers();
+        BgEngine.setMood('battle');
+        Store.battle = {
+          quiz, mode, roomPin, participants,
+          currentIndex: 0, hearts: 3,
+          powerups: { fifty: true, double: true, time: true },
+          activeDouble: false, eliminated: [],
+          answersLog: [], answered: false,
+          timeLeft: 0, totalTime: 0, startTime: 0
+        };
+        this.renderCountdown();
+      },
+
+      syncRoomParticipants(room) {
+        if (!Store.battle || !room.players) return;
+        Object.values(room.players).forEach(rp => {
+          const local = Store.battle.participants.find(p => p.id === rp.id);
+          if (local && !local.isPlayer && !local.isBot) { local.score = rp.score || 0; local.streak = rp.streak || 0; }
+        });
+      },
+
+      renderCountdown() {
+        Store.view = 'battle-countdown';
+        App.updateNavbar();
+        let n = 3;
+        const m = GAME_MODES[Store.battle.mode];
+        const draw = () => {
+          document.getElementById('app').innerHTML = `
+            <div class="flex-1 flex flex-col items-center justify-center text-center py-10">
+              <span class="px-4 py-1.5 rounded-full text-xs font-bold mb-4 inline-flex items-center gap-1.5 ${m.color}"><i data-lucide="${m.icon}" class="w-3.5 h-3.5"></i>${m.name}</span>
+              <h2 class="font-display font-extrabold fluid-h2 mb-8">${UI.esc(Store.battle.quiz.title)}</h2>
+              <div class="w-32 h-32 sm:w-36 sm:h-36 rounded-full bg-gradient-to-br from-indigo-600 to-cyan-500 text-white font-mono font-bold text-6xl sm:text-7xl flex items-center justify-center shadow-2xl animate-fade-up">${n}</div>
+            </div>
+          `;
+          UI.icons(); SoundEngine.tick();
+        };
+        draw();
+        const id = setInterval(() => {
+          n--;
+          if (n > 0) draw();
+          else { clearInterval(id); this.renderQuestion(); }
+        }, 780);
+        Store.timers.push(id);
+      },
+
+      renderQuestion() {
+        Store.clearTimers();
+        Store.view = 'battle-question';
+        BgEngine.setMood('battle');
+        App.updateNavbar();
+        const b = Store.battle;
+        const q = b.quiz.questions[b.currentIndex];
+
+        b.answered = false; b.activeDouble = false; b.eliminated = [];
+        const base = Number(q.timeLimit || 20);
+        b.totalTime = b.mode === 'blitz' ? Math.max(5, Math.ceil(base / 2)) : base;
+        b.timeLeft = b.totalTime; b.startTime = performance.now();
+
+        this.drawQuestionUI();
+        if (b.mode === 'practice') return;
+
+        let lastSec = b.totalTime;
+        const circumference = 2 * Math.PI * 24;
+        const id = setInterval(() => {
+          const elapsed = (performance.now() - b.startTime) / 1000;
+          b.timeLeft = Math.max(0, b.totalTime - elapsed);
+          const sec = Math.ceil(b.timeLeft);
+          const ratio = b.timeLeft / b.totalTime;
+          const ring = document.getElementById('timer-ring');
+          const txt = document.getElementById('timer-text');
+          const wrap = document.getElementById('timer-wrap');
+          if (ring) { ring.style.strokeDashoffset = circumference * (1 - ratio); if (sec <= 5) ring.setAttribute('stroke', '#F43F5E'); }
+          if (txt) txt.textContent = sec;
+          if (wrap && sec <= 5) wrap.classList.add('animate-urgent', 'text-rose-500');
+          if (sec !== lastSec && sec > 0 && sec <= 5) SoundEngine.tick();
+          lastSec = sec;
+          if (b.timeLeft <= 0) { clearInterval(id); this.submitAnswer(-1); }
+        }, 80);
+        Store.timers.push(id);
+      },
+
+      drawQuestionUI() {
+        const b = Store.battle;
+        const q = b.quiz.questions[b.currentIndex];
+        const player = b.participants.find(p => p.isPlayer);
+        const circumference = 2 * Math.PI * 24;
+        const tiles = [
+          { cls: 'tile-ruby', icon: 'triangle' },
+          { cls: 'tile-sapphire', icon: 'diamond' },
+          { cls: 'tile-amber', icon: 'circle' },
+          { cls: 'tile-emerald', icon: 'square' }
+        ];
+
+        document.getElementById('app').innerHTML = `
+          <div class="flex-1 flex flex-col justify-between gap-3.5 max-w-4xl w-full mx-auto animate-fade-up">
+            <!-- Compact Top HUD -->
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 sm:gap-2">
+                <span class="px-3 py-1.5 rounded-xl glass-card font-mono font-bold text-xs sm:text-sm">${b.currentIndex + 1}/${b.quiz.questions.length}</span>
+                ${b.mode === 'survival' ? `
+                  <div class="px-2.5 py-1.5 rounded-xl glass-card flex items-center gap-0.5 text-rose-500">
+                    ${[0,1,2].map(i => `<i data-lucide="heart" class="w-3.5 h-3.5 ${i < b.hearts ? 'fill-rose-500' : 'opacity-25'}"></i>`).join('')}
+                  </div>
+                ` : ''}
+              </div>
+
+              ${b.mode !== 'practice' ? `
+                <div id="timer-wrap" class="relative w-14 h-14 flex items-center justify-center shrink-0">
+                  <svg class="w-14 h-14 -rotate-90" viewBox="0 0 56 56">
+                    <circle cx="28" cy="28" r="24" fill="none" stroke="rgba(148,163,184,0.22)" stroke-width="4"/>
+                    <circle id="timer-ring" cx="28" cy="28" r="24" fill="none" stroke="#6366F1" stroke-width="4" stroke-linecap="round" stroke-dasharray="${circumference}" stroke-dashoffset="${circumference * (1 - b.timeLeft / b.totalTime)}"/>
+                  </svg>
+                  <span id="timer-text" class="absolute font-mono font-bold text-base">${Math.ceil(b.timeLeft)}</span>
+                </div>
+              ` : `<span class="px-3 py-1.5 rounded-xl glass-card text-xs font-bold text-emerald-500">Mashq</span>`}
+
+              <div class="flex items-center gap-1.5">
+                ${player.streak >= 2 ? `<span class="px-2.5 py-1.5 rounded-xl bg-amber-500/20 text-amber-500 font-bold text-xs flex items-center gap-0.5"><i data-lucide="flame" class="w-3.5 h-3.5"></i>${player.streak}</span>` : ''}
+                <span class="px-3 py-1.5 rounded-xl glass-card font-mono font-bold text-xs sm:text-sm text-indigo-500 dark:text-cyan-400">${player.score}</span>
+              </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="glass-card rounded-3xl p-4 sm:p-7 space-y-3.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5">
+                  ${q.multiplier === 2 ? `<span class="px-2.5 py-1 rounded-lg bg-fuchsia-600 text-white font-bold text-[11px]">2x BALL</span>` : ''}
+                  ${b.activeDouble ? `<span class="px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">2x FAOL</span>` : ''}
+                </div>
+                ${b.mode !== 'practice' ? `
+                  <div class="flex items-center gap-1.5">
+                    ${q.type === 'mcq' ? `<button onclick="GameEngine.usePowerup('fifty')" ${!b.powerups.fifty ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition ${b.powerups.fifty ? 'bg-indigo-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 opacity-40'}"><i data-lucide="scissors" class="w-3.5 h-3.5"></i>50/50</button>` : ''}
+                    <button onclick="GameEngine.usePowerup('double')" ${!b.powerups.double ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition ${b.powerups.double ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 opacity-40'}"><i data-lucide="zap" class="w-3.5 h-3.5"></i>2x</button>
+                    <button onclick="GameEngine.usePowerup('time')" ${!b.powerups.time ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1 transition ${b.powerups.time ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-400 opacity-40'}"><i data-lucide="clock" class="w-3.5 h-3.5"></i>+5s</button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <h2 class="font-display font-bold text-lg sm:text-2xl text-center leading-snug">${UI.esc(q.text)}</h2>
+              ${q.code ? `<pre class="p-3.5 rounded-2xl bg-slate-950 text-emerald-300 font-mono text-xs sm:text-sm overflow-x-auto border border-white/10"><code>${UI.esc(q.code)}</code></pre>` : ''}
+              ${q.imageUrl ? `<img src="${UI.esc(q.imageUrl)}" class="max-h-44 mx-auto rounded-2xl object-contain" onerror="this.style.display='none'" />` : ''}
+            </div>
+
+            <!-- Adaptive Answer Grid (1-col <540px, 2x2 >=540px) -->
+            <div class="answers-grid pb-2">
+              ${q.options.map((opt, idx) => {
+                const elim = b.eliminated.includes(idx);
+                return `
+                  <button onclick="GameEngine.submitAnswer(${idx})" ${elim ? 'disabled' : ''} class="answer-tile ${tiles[idx].cls} text-white rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3 text-left min-h-[64px] sm:min-h-[78px] ${elim ? 'opacity-20 grayscale' : ''}">
+                    <div class="flex items-center gap-3">
+                      <span class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-black/20 flex items-center justify-center shrink-0">
+                        <i data-lucide="${tiles[idx].icon}" class="w-4 h-4 sm:w-5 sm:h-5 fill-current"></i>
+                      </span>
+                      <span class="font-bold text-sm sm:text-lg leading-tight">${UI.esc(opt)}</span>
+                    </div>
+                    <span class="kbd-hint px-2 py-0.5 rounded-md bg-black/25 font-mono text-xs font-bold shrink-0">${idx + 1}</span>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      usePowerup(type) {
+        const b = Store.battle;
+        if (!b || b.answered || !b.powerups[type]) return;
+        const q = b.quiz.questions[b.currentIndex];
+        b.powerups[type] = false;
+        SoundEngine.powerup();
+        if (type === 'fifty' && q.type === 'mcq') {
+          b.eliminated = [0, 1, 2, 3].filter(i => i !== q.correctIndex).sort(() => Math.random() - 0.5).slice(0, 2);
+          UI.toast('50/50: 2 ta noto‘g‘ri variant olib tashlandi', 'info');
+        } else if (type === 'double') {
+          b.activeDouble = true; UI.toast('2x Ball faollashtirildi', 'warning');
+        } else if (type === 'time') {
+          b.totalTime += 5; b.timeLeft += 5; UI.toast('+5 soniya qo‘shildi', 'success');
+        }
+        this.drawQuestionUI();
+      },
+
+      async submitAnswer(selectedIdx) {
+        const b = Store.battle;
+        if (!b || b.answered) return;
+        b.answered = true;
+        Store.clearTimers();
+
+        const q = b.quiz.questions[b.currentIndex];
+        const timeSpent = Math.min(b.totalTime, (performance.now() - b.startTime) / 1000);
+        const isCorrect = selectedIdx === q.correctIndex;
+        BgEngine.setMood(isCorrect ? 'correct' : 'wrong');
+
+        [...b.participants].sort((a, c) => c.score - a.score).forEach((p, i) => p.prevRank = i + 1);
+        const dist = q.options.map(() => 0);
+        if (selectedIdx >= 0) dist[selectedIdx]++;
+
+        const player = b.participants.find(p => p.isPlayer);
+        let pts = 0;
+        if (isCorrect) {
+          player.streak++; player.maxStreak = Math.max(player.maxStreak || 0, player.streak);
+          const speedRatio = b.mode === 'practice' ? 1 : (b.timeLeft / b.totalTime);
+          const base = 500 + Math.round(500 * speedRatio);
+          const streakBonus = player.streak >= 2 ? (player.streak - 1) * 100 : 0;
+          const modeMult = b.mode === 'blitz' ? 1.5 : 1;
+          const qMult = (q.multiplier || 1) * (b.activeDouble ? 2 : 1);
+          pts = Math.round((base + streakBonus) * modeMult * qMult);
+          player.lastDelta = pts; player.score += pts;
+          player.streak >= 2 ? SoundEngine.streak() : SoundEngine.correct();
+        } else {
+          player.streak = 0; player.lastDelta = 0;
+          if (b.mode === 'survival') b.hearts = Math.max(0, b.hearts - 1);
+          SoundEngine.wrong();
+        }
+
+        if (b.roomPin && Store.activeRoom) {
+          const players = { ...(Store.activeRoom.players || {}) };
+          if (players[Backend.userId]) {
+            players[Backend.userId].score = player.score; players[Backend.userId].streak = player.streak;
+            await Backend.updateRoom(b.roomPin, { players });
+          }
+        }
+
+        b.participants.forEach(p => {
+          if (!p.isBot) return;
+          const ok = Math.random() < (p.accuracy || 0.75);
+          if (ok) {
+            dist[q.correctIndex]++; p.streak = (p.streak || 0) + 1;
+            const bp = Math.round((500 + 500 * (0.25 + Math.random() * (p.speedFactor || 0.7))) * (q.multiplier || 1));
+            p.lastDelta = bp; p.score += bp;
+          } else {
+            const w = q.options.map((_, i) => i).filter(i => i !== q.correctIndex);
+            dist[w[Math.floor(Math.random() * w.length)]]++; p.streak = 0; p.lastDelta = 0;
+          }
+        });
+
+        b.answersLog.push({
+          question: q, questionText: q.text, options: q.options, correctIndex: q.correctIndex,
+          selectedIndex: selectedIdx, isCorrect, pointsEarned: pts,
+          timeSpent: Number(timeSpent.toFixed(1)), explanation: q.explanation
+        });
+        this.renderFeedback(isCorrect, selectedIdx === -1, pts, q, dist);
+      },
+
+      renderFeedback(isCorrect, isTimeout, pts, q, dist) {
+        Store.view = 'battle-feedback';
+        const b = Store.battle;
+        const survivalOut = b.mode === 'survival' && b.hearts <= 0;
+        const isLast = b.currentIndex === b.quiz.questions.length - 1 || survivalOut;
+        const totalVotes = Math.max(1, dist.reduce((s, v) => s + v, 0));
+        const bars = ['bg-rose-500', 'bg-blue-500', 'bg-amber-500', 'bg-emerald-500'];
+
+        document.getElementById('app').innerHTML = `
+          <div class="flex-1 flex items-center justify-center py-3">
+            <div class="w-full max-w-2xl space-y-4 animate-fade-up">
+              <div class="rounded-3xl p-6 text-center text-white shadow-2xl ${isCorrect ? 'bg-gradient-to-br from-emerald-500 to-teal-600' : 'bg-gradient-to-br from-rose-500 to-red-600'}">
+                <div class="w-12 h-12 rounded-2xl bg-black/20 flex items-center justify-center mx-auto mb-2.5"><i data-lucide="${isCorrect ? 'check-circle-2' : (isTimeout ? 'clock' : 'x-circle')}" class="w-7 h-7"></i></div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl">${isCorrect ? 'To‘g‘ri javob!' : (survivalOut ? 'Jonlaringiz tugadi!' : (isTimeout ? 'Vaqt tugadi!' : 'Noto‘g‘ri javob'))}</h2>
+                ${isCorrect ? `<div class="inline-block mt-2.5 px-5 py-1.5 rounded-2xl bg-black/20 font-mono font-bold text-2xl">+${pts} ball</div>` : `<div class="mt-2.5 text-xs sm:text-sm font-bold bg-black/20 inline-block px-4 py-2 rounded-xl">To‘g‘ri javob: ${UI.esc(q.options[q.correctIndex])}</div>`}
+              </div>
+
+              ${b.mode !== 'practice' ? `
+                <div class="glass-card rounded-3xl p-4 sm:p-5">
+                  <div class="text-xs font-bold uppercase text-slate-500 mb-2.5">Javoblar taqsimoti</div>
+                  <div class="space-y-2">
+                    ${q.options.map((opt, i) => {
+                      const pct = Math.round((dist[i] / totalVotes) * 100);
+                      return `
+                        <div class="flex items-center gap-2 text-xs font-bold">
+                          <div class="flex-1 h-7 bg-slate-200 dark:bg-slate-800 rounded-lg overflow-hidden relative">
+                            <div class="h-full ${bars[i]} transition-all duration-500" style="width:${pct}%"></div>
+                            <span class="absolute inset-0 flex items-center px-3 truncate">${UI.esc(opt)} ${i === q.correctIndex ? '✓' : ''}</span>
+                          </div>
+                          <span class="w-10 text-right font-mono">${pct}%</span>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+
+              ${q.explanation ? `
+                <div class="glass-card rounded-2xl p-4 border-l-4 border-indigo-500 text-xs sm:text-sm">
+                  <div class="text-xs font-bold uppercase text-indigo-500 dark:text-cyan-400 mb-1">Tushuntirish</div>
+                  <p class="text-slate-700 dark:text-slate-300">${UI.esc(q.explanation)}</p>
+                </div>
+              ` : ''}
+
+              <button id="next-step-btn" onclick="${isLast ? 'GameEngine.finish()' : (b.mode === 'practice' ? 'GameEngine.nextQuestion()' : 'GameEngine.renderLeaderboard()')}" class="touch-target w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm sm:text-base shadow-xl transition flex items-center justify-center gap-2">
+                <span>${isLast ? 'Yakuniy natijalar' : (b.mode === 'practice' ? 'Keyingi savol' : 'Jonli reyting')}</span>
+                <i data-lucide="arrow-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      renderLeaderboard() {
+        Store.view = 'battle-leaderboard';
+        BgEngine.setMood('battle');
+        const b = Store.battle;
+        const sorted = [...b.participants].sort((a, c) => c.score - a.score).slice(0, 5);
+        const maxS = Math.max(1, sorted[0].score);
+
+        document.getElementById('app').innerHTML = `
+          <div class="flex-1 flex flex-col items-center justify-center max-w-2xl w-full mx-auto py-3 animate-fade-up">
+            <h2 class="font-display font-extrabold fluid-h2 mb-5 flex items-center gap-2"><i data-lucide="trophy" class="w-6 h-6 text-amber-400"></i>Jonli Reyting (Top 5)</h2>
+            <div class="w-full space-y-2.5">
+              ${sorted.map((p, i) => `
+                <div class="p-3.5 sm:p-4 rounded-2xl ${p.isPlayer ? 'bg-indigo-600 text-white shadow-xl ring-2 ring-cyan-400/60' : 'glass-card'}">
+                  <div class="flex items-center justify-between gap-2 mb-1.5">
+                    <div class="flex items-center gap-2 min-w-0">
+                      <span class="font-mono font-bold text-base w-6 shrink-0">#${i + 1}</span>
+                      <div class="w-8 h-8 rounded-lg overflow-hidden shrink-0">${getAvatarSvg(p.avatar)}</div>
+                      <span class="font-bold text-sm truncate">${UI.esc(p.name)} ${p.isPlayer ? '(Siz)' : ''}</span>
+                    </div>
+                    <div class="text-right font-mono shrink-0">
+                      <div class="font-bold text-base">${p.score}</div>
+                      ${p.lastDelta > 0 ? `<div class="text-[10px] opacity-80">+${p.lastDelta}</div>` : ''}
+                    </div>
+                  </div>
+                  <div class="w-full h-1.5 rounded-full bg-black/20 overflow-hidden">
+                    <div class="h-full ${p.isPlayer ? 'bg-cyan-300' : 'bg-indigo-500'} rounded-full transition-all duration-700" style="width:${Math.max(6, (p.score / maxS) * 100)}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+            <button onclick="GameEngine.nextQuestion()" class="touch-target mt-5 w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm sm:text-base shadow-xl transition flex items-center justify-center gap-2">
+              <span>Keyingi savol (${b.currentIndex + 2}/${b.quiz.questions.length})</span><i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+          </div>
+        `;
+        UI.icons();
+      },
+
+      nextQuestion() { Store.battle.currentIndex++; this.renderQuestion(); },
+
+      async finish() {
+        const b = Store.battle;
+        const sorted = [...b.participants].sort((a, c) => c.score - a.score);
+        const rank = sorted.findIndex(p => p.isPlayer) + 1;
+        const player = sorted.find(p => p.isPlayer);
+        const correctCount = b.answersLog.filter(a => a.isCorrect).length;
+        const totalCount = b.answersLog.length;
+        const accuracy = totalCount ? Math.round((correctCount / totalCount) * 100) : 0;
+        const xpEarned = Math.round(player.score * 0.25) + (rank === 1 ? 250 : 60);
+
+        if (Store.user.role === 'student') {
+          Store.user.xp = (Store.user.xp || 0) + xpEarned;
+          Store.user.gamesPlayed = (Store.user.gamesPlayed || 0) + 1;
+          Store.user.totalCorrect = (Store.user.totalCorrect || 0) + correctCount;
+          Store.user.totalAnswered = (Store.user.totalAnswered || 0) + totalCount;
+          Store.user.bestStreak = Math.max(Store.user.bestStreak || 0, player.maxStreak || 0);
+          await Backend.saveSession(Store.user);
+        }
+
+        const entry = {
+          id: UI.uid('match'), date: new Date().toISOString(),
+          quizId: b.quiz.id, quizTitle: b.quiz.title, mode: b.mode,
+          playerName: Store.user.name, winnerName: sorted[0].name,
+          rank, totalParticipants: sorted.length, score: player.score,
+          xpEarned, correctCount, totalCount, accuracy,
+          leaderboard: sorted.map((p, i) => ({ rank: i + 1, name: p.name, avatar: p.avatar, score: p.score, isPlayer: p.isPlayer })),
+          answersLog: b.answersLog
+        };
+        await Backend.saveHistoryEntry(entry);
+        if (b.roomPin) await Backend.updateRoom(b.roomPin, { status: 'finished' });
+
+        BgEngine.setMood('podium'); SoundEngine.fanfare(); ConfettiEngine.start();
+        this.renderPodium(entry);
+      },
+
+      renderPodium(entry) {
+        Store.view = 'battle-results';
+        App.updateNavbar();
+        const [first, second, third] = entry.leaderboard;
+        const wrongQuestions = entry.answersLog.filter(a => !a.isCorrect).map(a => a.question);
+
+        document.getElementById('app').innerHTML = `
+          <div class="space-y-6 pb-8 animate-fade-up">
+            <div class="text-center">
+              <span class="px-4 py-1.5 rounded-full bg-amber-500/20 text-amber-500 font-mono font-bold text-xs">+${entry.xpEarned} XP</span>
+              <h1 class="font-display font-extrabold fluid-h2 mt-2.5">${UI.esc(entry.quizTitle)}</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">${entry.rank}-o‘rin • ${entry.score} ball • Aniqlik: ${entry.accuracy}%</p>
+            </div>
+
+            <!-- Safe Responsive Podium (handles 1, 2, or 3+ players) -->
+            <div class="glass-card rounded-3xl p-5 sm:p-8 pt-8">
+              <div class="flex items-end justify-center gap-2.5 sm:gap-6 max-w-md mx-auto">
+                ${second ? `
+                  <div class="flex-1 min-w-0 flex flex-col items-center podium-2">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden mb-1 shadow">${getAvatarSvg(second.avatar)}</div>
+                    <div class="font-bold text-xs sm:text-sm truncate w-full text-center">${UI.esc(second.name)}</div>
+                    <div class="font-mono text-[11px] font-bold text-indigo-400 mb-1.5">${second.score}</div>
+                    <div class="w-full h-20 sm:h-24 rounded-t-2xl bg-gradient-to-b from-slate-300 to-slate-400 flex items-center justify-center font-mono font-bold text-2xl sm:text-3xl text-slate-800 shadow">2</div>
+                  </div>
+                ` : ''}
+                ${first ? `
+                  <div class="flex-1 min-w-0 flex flex-col items-center podium-1 max-w-[160px]">
+                    <i data-lucide="crown" class="w-6 h-6 text-amber-400 mb-1"></i>
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl overflow-hidden mb-1 ring-2 ring-amber-400 shadow-lg">${getAvatarSvg(first.avatar)}</div>
+                    <div class="font-bold text-xs sm:text-base text-amber-400 truncate w-full text-center">${UI.esc(first.name)}</div>
+                    <div class="font-mono text-xs font-bold mb-1.5">${first.score}</div>
+                    <div class="w-full h-28 sm:h-36 rounded-t-2xl bg-gradient-to-b from-amber-300 to-amber-500 flex items-center justify-center font-mono font-bold text-4xl sm:text-5xl text-amber-950 shadow-xl">1</div>
+                  </div>
+                ` : ''}
+                ${third ? `
+                  <div class="flex-1 min-w-0 flex flex-col items-center podium-3">
+                    <div class="w-10 h-10 sm:w-12 sm:h-12 rounded-xl overflow-hidden mb-1 shadow">${getAvatarSvg(third.avatar)}</div>
+                    <div class="font-bold text-xs sm:text-sm truncate w-full text-center">${UI.esc(third.name)}</div>
+                    <div class="font-mono text-[11px] font-bold text-indigo-400 mb-1.5">${third.score}</div>
+                    <div class="w-full h-14 sm:h-16 rounded-t-2xl bg-gradient-to-b from-orange-300 to-orange-500 flex items-center justify-center font-mono font-bold text-xl sm:text-2xl text-orange-950 shadow">3</div>
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+
+            <div class="flex flex-wrap justify-center gap-2.5">
+              ${wrongQuestions.length > 0 ? `<button id="retry-wrong-btn" class="touch-target px-5 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm shadow-lg flex items-center gap-2"><i data-lucide="rotate-ccw" class="w-4 h-4"></i><span>Xatolarni qayta ishlash (${wrongQuestions.length})</span></button>` : ''}
+              <button onclick="App.navigateHome()" class="touch-target px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs sm:text-sm shadow-lg">Bosh sahifa</button>
+              <button onclick="App.renderHistory()" class="touch-target px-6 rounded-2xl glass-card font-bold text-xs sm:text-sm">Tarix</button>
+            </div>
+
+            <div class="glass-card rounded-3xl p-5 sm:p-6">
+              <h3 class="font-display font-bold text-base sm:text-lg mb-3.5">Savollar tahlili</h3>
+              <div class="space-y-2.5">
+                ${entry.answersLog.map((l, i) => `
+                  <div class="p-3.5 rounded-2xl border text-xs sm:text-sm ${l.isCorrect ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}">
+                    <div class="flex items-start justify-between gap-2">
+                      <div class="font-bold">${i + 1}. ${UI.esc(l.questionText)}</div>
+                      <span class="px-2 py-0.5 rounded-lg font-mono text-xs font-bold shrink-0 ${l.isCorrect ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">${l.isCorrect ? '+' + l.pointsEarned : '0'}</span>
+                    </div>
+                    <div class="mt-1.5 text-xs space-y-0.5">
+                      <div>Javobingiz: <b>${l.selectedIndex === -1 ? 'Vaqt tugadi' : UI.esc(l.options[l.selectedIndex])}</b> (${l.timeSpent}s)</div>
+                      ${!l.isCorrect ? `<div class="text-emerald-500 font-bold">To‘g‘ri: ${UI.esc(l.options[l.correctIndex])}</div>` : ''}
+                      ${l.explanation ? `<div class="text-slate-500 dark:text-slate-400">${UI.esc(l.explanation)}</div>` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+        UI.icons();
+        if (wrongQuestions.length > 0) {
+          document.getElementById('retry-wrong-btn').onclick = () => GameEngine.startSolo(entry.quizId, 'practice', wrongQuestions);
+        }
+      }
+    };
+
+    window.App = App;
+    window.UI = UI;
+    window.Store = Store;
+    window.GameEngine = GameEngine;
+
+    window.addEventListener('DOMContentLoaded', () => App.init());
+  </script>
+</body>
+</html>
